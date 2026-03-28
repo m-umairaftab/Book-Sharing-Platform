@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 600px;">
+    <h2>Request to Borrow: {{ book.title }}</h2>
+    <p style="text-align:center; color:#7f8c8d; margin-bottom: 20px;">Owner: {{ book.owner.username }}</p>
+
+    {% if book.book_type == 'physical' %}
+    <form method="POST" action="{{ url_for('book.request_book', book_id=book.id) }}">
+        <div class="form-group">
+            <label for="proposed_date">Proposed Date for Exchange</label>
+            <input type="date" id="proposed_date" name="proposed_date" required>
+        </div>
+        <div class="form-group">
+            <label for="proposed_time">Proposed Time</label>
+            <input type="time" id="proposed_time" name="proposed_time" required>
+        </div>
+        <div class="form-group">
+            <label for="proposed_location">Proposed Location (Be Specific)</label>
+            <textarea id="proposed_location" name="proposed_location" rows="3" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ddd;" placeholder="e.g. Near University Cafe" required></textarea>
+        </div>
+        
+        <div style="background:#e8f4f8; padding:15px; border-radius:6px; margin: 20px 0;">
+            <strong>Owner's Location Note:</strong>
+            <p style="margin-top:5px; font-style:italic;">{{ book.location_notes }}</p>
+        </div>
+
+        <button type="submit" class="btn" style="background:#2ecc71;">Send Request</button>
+    </form>
+    
+    {% elif book.book_type == 'digital' %}
+    <form method="POST" action="{{ url_for('book.request_book', book_id=book.id) }}">
+        <div style="background:#e8f4f8; padding:20px; border-radius:6px; margin: 20px 0; text-align:center;">
+            <h3 style="color:#2980b9; margin-bottom:10px;">Instant Digital Access</h3>
+            <p>This is a digital book. By requesting, it will immediately be marked as 'Borrowed', and you'll get instant access.</p>
+        </div>
+        <button type="submit" class="btn" style="background:#3498db;">Confirm Borrow & Access</button>
+    </form>
+    {% endif %}
+    
+    <div style="text-align:center; margin-top:20px;">
+        <a href="{{ url_for('book.book_detail', book_id=book.id) }}">Cancel</a>
+    </div>
+</div>
+{% endblock %}

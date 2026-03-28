@@ -1,0 +1,244 @@
+/* Basic reset and styling for Book Sharing Platform */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    background-color: #f7f9fc;
+    color: #333;
+}
+
+header {
+    background: #2c3e50;
+    color: #fff;
+    padding: 15px 0;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+header nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+header nav a {
+    color: #ecf0f1;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+header nav a:hover {
+    color: #3498db;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    min-height: calc(100vh - 130px);
+}
+
+/* Auth Container Styling */
+.auth-container {
+    max-width: 400px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.auth-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #555;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus {
+    border-color: #3498db;
+    outline: none;
+}
+
+.btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-top: 10px;
+}
+
+.btn:hover {
+    background: #2980b9;
+}
+
+.auth-container p {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.auth-container p a {
+    color: #3498db;
+    text-decoration: none;
+}
+
+/* Flash Messages */
+.flashes {
+    list-style-type: none;
+    padding: 0;
+    margin-bottom: 20px;
+}
+
+.flashes li {
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.flashes .info { background: #d9edf7; color: #31708f; border: 1px solid #bce8f1; }
+.flashes .error { background: #f2dede; color: #a94442; border: 1px solid #ebccd1; }
+
+/* Book Grid System */
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.book-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.book-card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+}
+
+.badge-physical { background: #e67e22; }
+.badge-digital { background: #3498db; }
+
+.category {
+    color: #7f8c8d;
+    font-size: 14px;
+    background: #ecf0f1;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.book-card h3 {
+    color: #2c3e50;
+    margin-bottom: 5px;
+    font-size: 1.3rem;
+    flex-grow: 1;
+}
+
+.author {
+    color: #7f8c8d;
+    font-style: italic;
+    margin-bottom: 15px;
+}
+
+.book-details {
+    background: #fafafa;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    color: #555;
+    flex-grow: 2;
+}
+
+.book-actions {
+    margin-top: auto;
+}
+
+.view-btn {
+    background: #2ecc71;
+    margin-top: 5px;
+}
+.view-btn:hover { background: #27ae60; }
+
+/* Status and Badge Colors */
+.status-available { color: #27ae60; font-weight: bold; }
+.status-borrowed { color: #e74c3c; font-weight: bold; }
+.status-pending { color: #f39c12; font-weight: bold; }
+.status-rejected { color: #c0392b; font-weight: bold; }
+.status-returned { color: #95a5a6; font-weight: bold; }
+
+.badge-physical { background: #e67e22; }
+.badge-digital { background: #3498db; }
+
+.role-admin { color: #e67e22; font-weight: bold; }
+.role-member { color: #7f8c8d; font-weight: bold; }
+
+.status-badge { color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; }
+.status-badge.available { background: #2ecc71; }
+.status-badge.borrowed { background: #e74c3c; }
+.status-badge.pending { background: #f39c12; }
+.status-badge.rejected { background: #c0392b; }
+.status-badge.returned { background: #95a5a6; }
+
+footer {
+    text-align: center;
+    padding: 15px;
+    background: #2c3e50;
+    color: #fff;
+    width: 100%;
+}

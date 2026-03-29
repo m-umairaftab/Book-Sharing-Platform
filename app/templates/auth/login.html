@@ -1,19 +1,163 @@
 {% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
 
 {% block content %}
-<div class="auth-container">
-    <h2>Login</h2>
-    <form method="POST" action="{{ url_for('auth.login') }}">
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
+<div class="auth-page">
+    <div class="auth-card" id="authCard">
+
+        <!-- Brand -->
+        <div class="auth-brand">
+            <div class="auth-brand-icon">📚</div>
+            <h1 id="authHeading">Welcome Back</h1>
+            <p id="authSubheading">Sign in to your BookShare account</p>
         </div>
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+
+        <!-- Tab Switcher -->
+        <div class="auth-tabs">
+            <button class="auth-tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Sign In</button>
+            <button class="auth-tab-btn" id="registerTabBtn" onclick="switchTab('register')">Create Account</button>
         </div>
-        <button type="submit" class="btn">Login</button>
-    </form>
-    <p>Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a>.</p>
+
+        <!-- Panels -->
+        <div class="auth-panels">
+
+            <!-- ── Login Panel ─────────────────────────────────────────── -->
+            <div class="auth-panel active" id="loginPanel">
+                <form method="POST" action="{{ url_for('auth.login') }}">
+
+                    <div class="form-field">
+                        <input type="email" id="login-email" name="email" placeholder="email" required autocomplete="email">
+                        <label for="login-email">Email address</label>
+                    </div>
+
+                    <div class="form-field">
+                        <input type="password" id="login-password" name="password" placeholder="pw" required autocomplete="current-password">
+                        <label for="login-password">Password</label>
+                        <span class="form-field-icon" onclick="togglePass('login-password', this)" title="Toggle password">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </span>
+                    </div>
+
+                    <div class="auth-footer-links" style="margin-top: 0; margin-bottom: 1rem;">
+                        <span></span>
+                        <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-auth"><span>Sign In →</span></button>
+                </form>
+
+                <div class="auth-divider">or</div>
+
+                <div class="auth-footer-links" style="justify-content: center;">
+                    <span>Don't have an account?</span>
+                    <a href="#" onclick="switchTab('register'); return false;">Create one now</a>
+                </div>
+            </div>
+
+            <!-- ── Register Panel ──────────────────────────────────────── -->
+            <div class="auth-panel" id="registerPanel">
+                <form method="POST" action="{{ url_for('auth.register') }}">
+
+                    <div class="form-field">
+                        <input type="text" id="reg-username" name="username" placeholder="u" required autocomplete="username" minlength="3">
+                        <label for="reg-username">Username</label>
+                    </div>
+
+                    <div class="form-field">
+                        <input type="email" id="reg-email" name="email" placeholder="e" required autocomplete="email">
+                        <label for="reg-email">Email address</label>
+                    </div>
+
+                    <div class="form-field">
+                        <input type="password" id="reg-password" name="password" placeholder="p" required autocomplete="new-password" minlength="6" oninput="checkStrength(this.value)">
+                        <label for="reg-password">Password (min. 6 chars)</label>
+                        <span class="form-field-icon" onclick="togglePass('reg-password', this)" title="Toggle password">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </span>
+                        <div class="password-strength"><div class="password-strength-bar" id="strengthBar"></div></div>
+                    </div>
+
+                    <div class="form-field">
+                        <input type="password" id="reg-confirm" name="confirm_password" placeholder="c" required autocomplete="new-password">
+                        <label for="reg-confirm">Confirm password</label>
+                        <span class="form-field-icon" onclick="togglePass('reg-confirm', this)" title="Toggle password">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn-auth"><span>Create Account →</span></button>
+                </form>
+
+                <div class="auth-divider">or</div>
+
+                <div class="auth-footer-links" style="justify-content: center;">
+                    <span>Already have an account?</span>
+                    <a href="#" onclick="switchTab('login'); return false;">Sign in here</a>
+                </div>
+            </div>
+
+        </div><!-- /auth-panels -->
+    </div><!-- /auth-card -->
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ── SVG Icons ─────────────────────────────────────────────────────────────
+    var EYE_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var EYE_OFF  = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    // ── Password Toggle ───────────────────────────────────────────────────────
+    function togglePass(inputId, iconSpan) {
+        var input = document.getElementById(inputId);
+        var isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        iconSpan.innerHTML = isPassword ? EYE_OFF : EYE_OPEN;
+    }
+
+    // ── Password Strength ─────────────────────────────────────────────────────
+    function checkStrength(val) {
+        var bar = document.getElementById('strengthBar');
+        if (!bar) return;
+        var score = 0;
+        if (val.length >= 6)           score++;
+        if (val.length >= 10)          score++;
+        if (/[A-Z]/.test(val))         score++;
+        if (/[0-9]/.test(val))         score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        var colors = ['#ef4444','#f59e0b','#f59e0b','#10b981','#10b981'];
+        bar.style.width      = ((score / 5) * 100) + '%';
+        bar.style.background = colors[Math.max(0, score - 1)];
+    }
+
+    // ── Tab Switching ─────────────────────────────────────────────────────────
+    function switchTab(tab) {
+        var loginPanel    = document.getElementById('loginPanel');
+        var registerPanel = document.getElementById('registerPanel');
+        var loginBtn      = document.getElementById('loginTabBtn');
+        var registerBtn   = document.getElementById('registerTabBtn');
+        var heading       = document.getElementById('authHeading');
+        var subheading    = document.getElementById('authSubheading');
+
+        if (tab === 'login') {
+            loginPanel.classList.add('active');
+            registerPanel.classList.remove('active');
+            loginBtn.classList.add('active');
+            registerBtn.classList.remove('active');
+            heading.textContent    = 'Welcome Back';
+            subheading.textContent = 'Sign in to your BookShare account';
+        } else {
+            registerPanel.classList.add('active');
+            loginPanel.classList.remove('active');
+            registerBtn.classList.add('active');
+            loginBtn.classList.remove('active');
+            heading.textContent    = 'Join BookShare';
+            subheading.textContent = 'Create your account and start sharing';
+        }
+    }
+</script>
 {% endblock %}

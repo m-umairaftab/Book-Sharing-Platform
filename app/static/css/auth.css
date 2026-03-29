@@ -1,0 +1,236 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BookShare — Auth Module Stylesheet
+   login.html, register.html, forgot_password.html, reset_password.html
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Auth Page wrapper ───────────────────────────────────────────────────── */
+.auth-page {
+    min-height: calc(100vh - var(--nav-h));
+    display: flex; align-items: center; justify-content: center;
+    padding: var(--space-xl) var(--space-md);
+}
+
+/* ── Auth Card (login/register dual-tab) ─────────────────────────────────── */
+.auth-card {
+    width: 100%; max-width: 460px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+    box-shadow: var(--glass-shadow), 0 0 80px rgba(124,58,237,0.10);
+    overflow: hidden;
+    animation: authCardIn var(--dur-slow) var(--ease) both;
+}
+
+/* ── Auth Simple Card (forgot/reset password) ────────────────────────────── */
+.auth-simple-card {
+    width: 100%; max-width: 420px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+    box-shadow: var(--glass-shadow);
+    padding: var(--space-2xl) var(--space-xl);
+    animation: authCardIn var(--dur-slow) var(--ease) both;
+}
+.auth-simple-card h2 {
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, #fff, #c4b5fd);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: var(--space-sm);
+}
+.auth-simple-card p { color: var(--clr-text-secondary); font-size: 0.9rem; margin-bottom: var(--space-xl); }
+
+@keyframes authCardIn {
+    from { transform: translateY(28px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ── Brand (inside card) ─────────────────────────────────────────────────── */
+.auth-brand { text-align: center; padding: var(--space-xl) var(--space-xl) var(--space-lg); }
+
+.auth-brand-icon {
+    font-size: 3rem; margin-bottom: var(--space-sm);
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+}
+
+.auth-brand h1 {
+    font-size: 1.75rem;
+    background: linear-gradient(135deg, #fff, #c4b5fd);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: var(--space-xs);
+}
+.auth-brand p { color: var(--clr-text-secondary); font-size: 0.9rem; }
+
+/* ── Tab Switcher ────────────────────────────────────────────────────────── */
+.auth-tabs {
+    display: flex; background: rgba(0,0,0,0.25);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.auth-tab-btn {
+    flex: 1; padding: var(--space-md) var(--space-lg);
+    background: none; border: none;
+    color: var(--clr-text-muted); font-family: var(--font-heading);
+    font-size: 0.95rem; font-weight: 600; letter-spacing: 0.5px;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+    position: relative;
+}
+.auth-tab-btn::after {
+    content: ''; position: absolute; bottom: 0; left: 20%; right: 20%;
+    height: 2px; background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+    border-radius: var(--radius-full);
+    transform: scaleX(0); transition: transform var(--dur-med) var(--ease);
+}
+.auth-tab-btn.active { color: var(--clr-text-primary); background: rgba(255,255,255,0.04); }
+.auth-tab-btn.active::after { transform: scaleX(1); }
+
+/* ── Panels ──────────────────────────────────────────────────────────────── */
+.auth-panels { position: relative; overflow: hidden; }
+
+.auth-panel {
+    padding: var(--space-lg) var(--space-xl) var(--space-xl);
+    display: none;
+    animation: panelSlideIn var(--dur-med) var(--ease) both;
+}
+.auth-panel.active { display: block; }
+
+@keyframes panelSlideIn {
+    from { transform: translateX(16px); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ── Floating Label Inputs ───────────────────────────────────────────────── */
+.form-field {
+    position: relative;
+    margin-bottom: var(--space-lg);
+}
+
+.form-field label {
+    position: absolute; top: 50%; left: 1rem;
+    transform: translateY(-50%);
+    color: var(--clr-text-muted); font-size: 0.9rem; font-weight: 500;
+    pointer-events: none;
+    transition: all var(--dur-fast) var(--ease);
+    background: transparent; padding: 0 4px;
+    z-index: 1;
+}
+
+.form-field input {
+    width: 100%; padding: 0.85rem 2.8rem 0.85rem 1rem;
+    background: rgba(255,255,255,0.06); border: 1.5px solid var(--glass-border);
+    border-radius: var(--radius-md); color: var(--clr-text-primary);
+    font-family: var(--font-body); font-size: 0.95rem; outline: none;
+    transition: border-color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-fast);
+}
+.form-field input::placeholder { color: transparent; }
+
+.form-field input:focus,
+.form-field input:not(:placeholder-shown) {
+    border-color: var(--clr-primary);
+    background: rgba(124,58,237,0.06);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+}
+
+.form-field input:focus + label,
+.form-field input:not(:placeholder-shown) + label {
+    top: 0; font-size: 0.72rem; color: var(--clr-primary);
+    background: #1a1636; padding: 0 6px; border-radius: 4px;
+}
+/* when input has pre-filled value (form error repopulation) */
+.form-field input.has-value + label {
+    top: 0; font-size: 0.72rem; color: var(--clr-primary);
+    background: #1a1636; padding: 0 6px; border-radius: 4px;
+}
+
+/* ── Password Toggle Icon ────────────────────────────────────────────────── */
+.form-field-icon {
+    position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%);
+    cursor: pointer; color: var(--clr-text-muted);
+    display: flex; align-items: center;
+    transition: color var(--dur-fast); user-select: none;
+    z-index: 1;
+}
+.form-field-icon:hover { color: var(--clr-text-primary); }
+.form-field-icon svg { display: block; }
+
+/* ── Password Strength Bar ───────────────────────────────────────────────── */
+.password-strength {
+    height: 3px; border-radius: var(--radius-full);
+    background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 0.4rem;
+}
+.password-strength-bar {
+    height: 100%; border-radius: var(--radius-full); width: 0%;
+    transition: width var(--dur-med) var(--ease), background var(--dur-med) var(--ease);
+}
+
+/* ── Auth Submit Button ──────────────────────────────────────────────────── */
+.btn-auth {
+    width: 100%; padding: 0.875rem;
+    background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+    color: #fff; border: none; border-radius: var(--radius-md);
+    font-family: var(--font-heading); font-size: 1rem; font-weight: 700;
+    letter-spacing: 0.5px; cursor: pointer;
+    transition: all var(--dur-med) var(--ease);
+    position: relative; overflow: hidden; margin-top: var(--space-sm);
+}
+.btn-auth::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--clr-primary-h), var(--clr-accent-h));
+    opacity: 0; transition: opacity var(--dur-fast);
+}
+.btn-auth:hover::before    { opacity: 1; }
+.btn-auth:hover  { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,0.45); }
+.btn-auth:active { transform: translateY(0); }
+.btn-auth span   { position: relative; z-index: 1; }
+
+/* ── Secondary / Back Button ─────────────────────────────────────────────── */
+.btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.75rem 1.5rem;
+    border: 1.5px solid var(--glass-border); border-radius: var(--radius-md);
+    color: var(--clr-text-secondary); font-weight: 500; font-size: 0.9rem;
+    transition: all var(--dur-fast) var(--ease); text-align: center;
+}
+.btn-secondary:hover { background: var(--clr-surface-hover); color: var(--clr-text-primary); border-color: rgba(255,255,255,0.3); }
+
+/* ── Divider ─────────────────────────────────────────────────────────────── */
+.auth-divider {
+    text-align: center; margin: var(--space-lg) 0 var(--space-md);
+    position: relative; color: var(--clr-text-muted); font-size: 0.8rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+    content: ''; position: absolute; top: 50%; width: 38%; height: 1px;
+    background: var(--glass-border);
+}
+.auth-divider::before { left: 0; }
+.auth-divider::after  { right: 0; }
+
+/* ── Footer links ────────────────────────────────────────────────────────── */
+.auth-footer-links {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.82rem; color: var(--clr-text-muted);
+    flex-wrap: wrap; gap: var(--space-sm);
+}
+.auth-footer-links a {
+    color: var(--clr-accent); font-weight: 500; transition: color var(--dur-fast);
+}
+.auth-footer-links a:hover { color: #93c5fd; text-decoration: underline; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .auth-brand { padding: var(--space-lg) var(--space-lg) var(--space-md); }
+    .auth-panel { padding: var(--space-md) var(--space-lg) var(--space-xl); }
+    .auth-card  { border-radius: var(--radius-lg); }
+    .auth-simple-card { padding: var(--space-xl) var(--space-lg); }
+}
+
+@media (max-width: 480px) {
+    .auth-brand h1  { font-size: 1.4rem; }
+    .auth-tab-btn   { font-size: 0.85rem; padding: var(--space-md); }
+}

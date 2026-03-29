@@ -1,66 +1,86 @@
 {% extends "base.html" %}
+{% block title %}Share a Book{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/books.css') }}">
+{% endblock %}
 
 {% block content %}
-<div class="auth-container" style="max-width: 600px;">
+<div class="book-form-card">
     <h2>Share a New Book</h2>
+
     <form method="POST" action="{{ url_for('book.add_book') }}" enctype="multipart/form-data">
+
         <div class="form-group">
-            <label for="title">Title</label>
-            <input type="text" id="title" name="title" required>
+            <label for="title">Book Title</label>
+            <input type="text" id="title" name="title" placeholder="e.g. The Great Gatsby" required>
         </div>
+
         <div class="form-group">
             <label for="author">Author</label>
-            <input type="text" id="author" name="author" required>
+            <input type="text" id="author" name="author" placeholder="e.g. F. Scott Fitzgerald" required>
         </div>
+
         <div class="form-group">
             <label for="category">Category</label>
-            <input type="text" id="category" name="category" required>
+            <input type="text" id="category" name="category" placeholder="e.g. Fiction, Science, Biography" required>
         </div>
-        
-        <div class="form-group" style="margin-bottom:20px;">
+
+        <div class="form-group">
             <label for="book_type">Book Type</label>
-            <select id="book_type" name="book_type" required onchange="toggleFields()" style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #ddd; font-size: 16px;">
+            <select id="book_type" name="book_type" required onchange="toggleFields()">
                 <option value="physical" selected>Physical Book</option>
                 <option value="digital">Digital Book</option>
             </select>
         </div>
-        
-        <div id="physical-fields" class="type-fields" style="display: block;">
+
+        <!-- Physical Fields -->
+        <div id="physical-fields" class="type-fields">
             <div class="form-group">
-                <label for="location_notes">Location Notes</label>
-                <textarea id="location_notes" name="location_notes" rows="4" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ddd;" placeholder="e.g., Near Main Library, Available Mon-Wed 10-12"></textarea>
+                <label for="location_notes">Location / Pickup Notes</label>
+                <textarea id="location_notes" name="location_notes" rows="3"
+                          placeholder="e.g. Near Main Library, Available Mon–Wed 10am–12pm"></textarea>
             </div>
         </div>
-        
-        <div id="digital-fields" class="type-fields" style="display: none; padding: 15px; background: #f8f9fa; border-radius: 6px; border: 1px dashed #ccc; margin-bottom:15px;">
+
+        <!-- Digital Fields -->
+        <div id="digital-fields" class="type-fields digital-fields-box" style="display: none;">
             <div class="form-group">
                 <label for="file_upload">Upload Book File (.pdf, .epub, .zip)</label>
-                <input type="file" id="file_upload" name="file_upload" accept=".pdf,.epub,.mobi,.txt,.zip" style="border:none;">
+                <input type="file" id="file_upload" name="file_upload" accept=".pdf,.epub,.mobi,.txt,.zip">
             </div>
-            <p style="text-align:center; font-weight:bold; margin:10px 0; color:#888;">OR</p>
+            <div class="digital-fields-or">— or —</div>
             <div class="form-group">
                 <label for="download_link">External Download Link</label>
                 <input type="url" id="download_link" name="download_link" placeholder="https://example.com/book.pdf">
             </div>
         </div>
-        
-        <button type="submit" class="btn">Confirm Share</button>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; margin-top: 0.5rem; font-size: 1rem;">
+            Confirm &amp; Share
+        </button>
+
     </form>
 </div>
 
+{% endblock %}
+
+{% block scripts %}
 <script>
-function toggleFields() {
-    var type = document.getElementById("book_type").value;
-    if(type === 'physical') {
-        document.getElementById('physical-fields').style.display = 'block';
-        document.getElementById('digital-fields').style.display = 'none';
-        document.getElementById('file_upload').value = "";
-        document.getElementById('download_link').value = "";
-    } else {
-        document.getElementById('physical-fields').style.display = 'none';
-        document.getElementById('digital-fields').style.display = 'block';
-        document.getElementById('location_notes').value = "";
+    function toggleFields() {
+        var type = document.getElementById('book_type').value;
+        var physical = document.getElementById('physical-fields');
+        var digital  = document.getElementById('digital-fields');
+        if (type === 'physical') {
+            physical.style.display = 'block';
+            digital.style.display  = 'none';
+            document.getElementById('file_upload').value    = '';
+            document.getElementById('download_link').value  = '';
+        } else {
+            physical.style.display = 'none';
+            digital.style.display  = 'block';
+            document.getElementById('location_notes').value = '';
+        }
     }
-}
 </script>
 {% endblock %}

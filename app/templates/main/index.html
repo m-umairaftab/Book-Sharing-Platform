@@ -1,38 +1,55 @@
 {% extends "base.html" %}
+{% block title %}Home{% endblock %}
 
 {% block content %}
-<div class="hero-section" style="text-align:center; padding: 60px 20px; background: linear-gradient(135deg, #2c3e50, #3498db); color:white; border-radius:10px; margin-bottom: 40px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
-    <h1 style="font-size: 3rem; margin-bottom: 20px;">Welcome to the Book Sharing Platform</h1>
-    <p style="font-size: 1.2rem; margin-bottom: 30px; max-width:600px; margin-left:auto; margin-right:auto;">
-        A community-driven space to share physical books offline and exchange digital books seamlessly. 
-        Borrow your next favorite read today!
-    </p>
-    <div>
-        <a href="{{ url_for('book.list_books') }}" class="btn" style="display:inline-block; width:auto; padding: 15px 30px; margin: 0 10px; background:#f1c40f; color:#333; font-weight:bold;">Browse Books</a>
-        
-        {% if not current_user.is_authenticated %}
-        <a href="{{ url_for('auth.register') }}" class="btn" style="display:inline-block; width:auto; padding: 15px 30px; margin: 0 10px; background:transparent; border: 2px solid white;">Join Community</a>
-        {% endif %}
-    </div>
-</div>
 
-<div class="features-section" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 50px;">
-    <div class="feature-card" style="background:white; padding:30px; border-radius:8px; text-align:center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-        <div style="font-size: 40px; color:#3498db; margin-bottom:15px;">📚</div>
-        <h3>Physical & Digital</h3>
-        <p style="color:#666; margin-top:10px;">Share your offline books by arranging meet-ups, or simply upload EPUB/PDF files for instant digital borrowing.</p>
+<!-- ── Hero Section ──────────────────────────────────────────────────────── -->
+<section class="hero">
+    <div class="hero-glow hero-glow-1"></div>
+    <div class="hero-glow hero-glow-2"></div>
+    <div class="hero-content">
+        <div class="hero-badge">📚 Community Book Exchange</div>
+        <h1 class="page-title">Share Books,<br>Build Community</h1>
+        <p class="page-subtitle">
+            Discover, borrow, and share physical &amp; digital books with people around you.
+            Your next favorite read is one click away.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('book.list_books') }}" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1rem;">
+                Browse Books →
+            </a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn-secondary" style="padding: 0.85rem 2rem; font-size: 1rem;">
+                Join Free
+            </a>
+            {% endif %}
+        </div>
     </div>
-    
-    <div class="feature-card" style="background:white; padding:30px; border-radius:8px; text-align:center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-        <div style="font-size: 40px; color:#e74c3c; margin-bottom:15px;">🤝</div>
-        <h3>Easy Requests</h3>
-        <p style="color:#666; margin-top:10px;">Propose a date, time, and location to the book owner with just a single click. Keep track via your dashboard.</p>
+</section>
+
+<!-- ── Features Section ──────────────────────────────────────────────────── -->
+<section class="features">
+    <div class="feature-card-grid">
+
+        <div class="feature-item">
+            <div class="feature-icon">📚</div>
+            <h3>Physical &amp; Digital</h3>
+            <p>Share offline books by arranging meet-ups, or upload EPUB/PDF files for instant digital borrowing.</p>
+        </div>
+
+        <div class="feature-item">
+            <div class="feature-icon">🤝</div>
+            <h3>Easy Requests</h3>
+            <p>Propose a date, time, and location to the book owner in a single click. Track everything from your dashboard.</p>
+        </div>
+
+        <div class="feature-item">
+            <div class="feature-icon">🛡️</div>
+            <h3>Secure Community</h3>
+            <p>Moderated platform that tracks availability status in real time and keeps the community safe.</p>
+        </div>
+
     </div>
-    
-    <div class="feature-card" style="background:white; padding:30px; border-radius:8px; text-align:center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-        <div style="font-size: 40px; color:#2ecc71; margin-bottom:15px;">🛡️</div>
-        <h3>Secure Community</h3>
-        <p style="color:#666; margin-top:10px;">Our platform strictly moderates abusive content, and tracks availability status down to the minute!</p>
-    </div>
-</div>
+</section>
+
 {% endblock %}

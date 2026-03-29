@@ -3,46 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Sharing Platform</title>
-    <!-- Basic CSS Link placeholder -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="description" content="BookShare — Discover, share, and borrow books with your community.">
+    <title>{% block title %}BookShare{% endblock %} — Book Sharing Platform</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Global Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+
+    <!-- Module-specific CSS (overridden per template) -->
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <header>
-        <nav>
-            <a href="{{ url_for('main.index') }}">Home</a>
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('book.list_books') }}">Books</a>
-                <a href="{{ url_for('book.add_book') }}">Share a Book</a>
-                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-                {% if current_user.role == 'admin' %}
-                    <a href="{{ url_for('admin.dashboard') }}" style="color:#f1c40f;">Admin Panel</a>
+
+    <!-- ── Header / Navbar ─────────────────────────────────────────────────── -->
+    <header class="site-header">
+        <nav class="navbar">
+
+            <!-- Logo -->
+            <a href="{{ url_for('main.index') }}" class="nav-logo">
+                <span class="nav-logo-icon">📚</span>
+                <span class="nav-logo-text">Book<span class="nav-logo-accent">Share</span></span>
+            </a>
+
+            <!-- Hamburger (mobile) -->
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <!-- Nav Links -->
+            <ul class="nav-links" id="navLinks">
+                <li>
+                    <a href="{{ url_for('book.list_books') }}"
+                       class="nav-link {% if request.endpoint == 'book.list_books' %}nav-link-active{% endif %}">
+                        Browse Books
+                    </a>
+                </li>
+
+                {% if current_user.is_authenticated %}
+                    <li>
+                        <a href="{{ url_for('book.add_book') }}"
+                           class="nav-link {% if request.endpoint == 'book.add_book' %}nav-link-active{% endif %}">
+                            Share a Book
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.dashboard') }}"
+                           class="nav-link {% if request.endpoint == 'main.dashboard' %}nav-link-active{% endif %}">
+                            Dashboard
+                        </a>
+                    </li>
+                    {% if current_user.role == 'admin' %}
+                        <li>
+                            <a href="{{ url_for('admin.dashboard') }}"
+                               class="nav-link nav-link-admin {% if request.endpoint == 'admin.dashboard' %}nav-link-active{% endif %}">
+                                Admin Panel
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li>
+                        <a href="{{ url_for('auth.logout') }}" class="nav-btn nav-btn-outline">
+                            Logout
+                        </a>
+                    </li>
+                {% else %}
+                    <li>
+                        {# If already on login page, render as non-clickable span #}
+                        {% if request.endpoint == 'auth.login' %}
+                            <span class="nav-btn nav-btn-current">Login</span>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="nav-btn nav-btn-outline">Login</a>
+                        {% endif %}
+                    </li>
+                    <li>
+                        {% if request.endpoint == 'auth.register' %}
+                            <span class="nav-btn nav-btn-current">Sign Up</span>
+                        {% else %}
+                            <a href="{{ url_for('auth.register') }}" class="nav-btn nav-btn-primary">Sign Up</a>
+                        {% endif %}
+                    </li>
                 {% endif %}
-                <a href="{{ url_for('auth.logout') }}">Logout</a>
-            {% else %}
-                <a href="{{ url_for('book.list_books') }}">Books</a>
-                <a href="{{ url_for('auth.login') }}">Login</a>
-                <a href="{{ url_for('auth.register') }}">Register</a>
-            {% endif %}
+            </ul>
         </nav>
     </header>
 
-    <main>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <ul class="flashes">
+    <!-- ── Toast Flash Messages ─────────────────────────────────────────────── -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container" id="toastContainer">
                 {% for category, message in messages %}
-                    <li class="{{ category }}">{{ message }}</li>
+                    <div class="toast toast-{{ category }}" role="alert">
+                        <span class="toast-icon">
+                            {% if category == 'success' %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            {% elif category == 'error' %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            {% elif category == 'dev_link' %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            {% else %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            {% endif %}
+                        </span>
+                        <span class="toast-message">{{ message | safe }}</span>
+                        <button class="toast-close" onclick="this.parentElement.remove()" aria-label="Close">×</button>
+                    </div>
                 {% endfor %}
-                </ul>
-            {% endif %}
-        {% endwith %}
+            </div>
+        {% endif %}
+    {% endwith %}
 
+    <!-- ── Page Content ─────────────────────────────────────────────────────── -->
+    <main class="main-content">
         {% block content %}{% endblock %}
     </main>
 
-    <footer>
-        <p>&copy; 2026 Book Sharing Platform</p>
+    <!-- ── Footer ───────────────────────────────────────────────────────────── -->
+    <footer class="site-footer">
+        <p>© 2026 <span class="footer-brand">BookShare</span> — Made with 📚 &amp; ❤️</p>
     </footer>
+
+    <!-- ── Core Scripts ──────────────────────────────────────────────────────── -->
+    <script>
+        // Auto-dismiss toasts after 4.5s
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.toast').forEach(function (toast, i) {
+                setTimeout(function () {
+                    toast.classList.add('toast-hide');
+                    setTimeout(function () { if (toast.parentElement) toast.remove(); }, 400);
+                }, 4500 + i * 300);
+            });
+
+            // Mobile nav toggle
+            var toggle = document.getElementById('navToggle');
+            var links  = document.getElementById('navLinks');
+            if (toggle && links) {
+                toggle.addEventListener('click', function () {
+                    links.classList.toggle('nav-open');
+                    toggle.classList.toggle('active');
+                });
+            }
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
 </body>
 </html>

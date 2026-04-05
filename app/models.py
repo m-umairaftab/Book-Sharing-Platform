@@ -13,6 +13,8 @@ class User(db.Model, UserMixin):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(128), nullable=False)
     role = db.Column(db.String(20), nullable=False, default='member') # 'member' or 'admin'
+    phone = db.Column(db.String(20), nullable=True)
+    is_blocked = db.Column(db.Boolean, nullable=False, default=False)
     books = db.relationship('Book', backref='owner', lazy=True)
     borrow_requests_sent = db.relationship('BorrowRequest', foreign_keys='BorrowRequest.borrower_id', backref='borrower', lazy=True)
 

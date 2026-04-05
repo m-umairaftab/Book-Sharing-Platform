@@ -1,0 +1,200 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Users{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+    <h1 class="admin-page-title">User Management</h1>
+    <p class="admin-page-sub">Manage all registered users — block, promote, or remove accounts</p>
+</div>
+
+<!-- ── Filters & Search ────────────────────────────────────────────────────── -->
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-md); margin-bottom:var(--space-xl);">
+    <div class="admin-filter-tabs">
+        <button class="admin-filter-tab active" onclick="setFilter('status','all')">All</button>
+        <button class="admin-filter-tab" onclick="setFilter('status','active')">Active</button>
+        <button class="admin-filter-tab" onclick="setFilter('status','blocked')">Blocked</button>
+        <!-- Separator -->
+        <div style="height:24px; width:1px; background:var(--glass-border); margin:0 4px;"></div>
+        <button class="admin-filter-tab filter-role" data-role="all" onclick="setFilter('role','all')">All Roles</button>
+        <button class="admin-filter-tab filter-role" data-role="admin" onclick="setFilter('role','admin')">Admins</button>
+        <button class="admin-filter-tab filter-role" data-role="member" onclick="setFilter('role','member')">Members</button>
+    </div>
+    <div class="admin-search-wrapper" style="width:100%; max-width:320px;">
+        <input type="text" class="admin-search" id="userSearch" placeholder="Search users…" oninput="filterTable()">
+    </div>
+</div>
+
+<!-- ── Users Table ───────────────────────────────────────────────────────── -->
+<div class="admin-panel">
+    <div class="admin-panel-table">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Books</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="userBody">
+                {% for u in users %}
+                <tr class="user-row" data-status="{{ 'blocked' if u.is_blocked else 'active' }}" data-role="{{ u.role }}" data-search="{{ (u.username ~ ' ' ~ u.email) | lower }}">
+                    <td style="color:var(--clr-text-muted);">{{ loop.index }}</td>
+                    <td>
+                        <div class="admin-user-cell">
+                            <div class="admin-user-avatar {% if u.is_blocked %}blocked{% endif %}">
+                                {{ u.username[0].upper() }}
+                            </div>
+                            <div>
+                                <div class="admin-user-name">
+                                    {{ u.username }}
+                                    {% if u.id == current_user.id %}
+                                    <span style="font-size:0.65rem; color:var(--clr-text-muted); margin-left:4px;">(you)</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="color:var(--clr-text-muted); font-size:0.82rem;">{{ u.email }}</td>
+                    <td>
+                        <span class="chip chip-{{ u.role }}">{{ u.role | upper }}</span>
+                    </td>
+                    <td>
+                        {% if u.is_blocked %}
+                            <span class="chip chip-blocked">Blocked</span>
+                        {% else %}
+                            <span class="chip chip-available">Active</span>
+                        {% endif %}
+                    </td>
+                    <td style="color:var(--clr-text-primary); font-weight:600;">{{ u.books | length }}</td>
+                    <td>
+                        {% if u.id != current_user.id %}
+                        <div class="admin-actions">
+                            <!-- Block / Unblock -->
+                            <form action="{{ url_for('admin.block_user', user_id=u.id) }}" method="POST" style="margin:0;">
+                                {% if u.is_blocked %}
+                                <button type="submit" class="admin-btn admin-btn-green" title="Unblock user">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                    Unblock
+                                </button>
+                                {% else %}
+                                <button type="submit" class="admin-btn admin-btn-amber" title="Block user"
+                                        onclick="return confirm('Block user {{ u.username }}? They will not be able to login.')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                                    Block
+                                </button>
+                                {% endif %}
+                            </form>
+                            <!-- Role Toggle -->
+                            <form action="{{ url_for('admin.toggle_role', user_id=u.id) }}" method="POST" style="margin:0;">
+                                <button type="submit" class="admin-btn admin-btn-blue"
+                                        onclick="return confirm('Change role of this user?')">
+                                    {% if u.role == 'admin' %}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                                    → Member
+                                    {% else %}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+                                    → Admin
+                                    {% endif %}
+                                </button>
+                            </form>
+                            <!-- Delete User -->
+                            <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" style="margin:0;">
+                                <button type="submit" class="admin-btn admin-btn-red"
+                                        onclick="return confirm('Delete user {{ u.username }}? This will permanently remove all their books and requests. This cannot be undone!')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span style="font-size:0.75rem; color:var(--clr-text-muted);">N/A (current admin)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="admin-empty">
+                            <div class="admin-empty-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                            </div>
+                            No users registered yet.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="jsEmptyRow" style="display: none;">
+                    <td colspan="7">
+                        <div class="admin-empty" style="padding:var(--space-2xl) var(--space-md);">
+                            <div class="admin-empty-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border-radius: 50%; color: var(--clr-text-muted);">
+                                ✕
+                            </div>
+                            <div style="font-weight: 500; font-size: 0.95rem;">No results found</div>
+                            <div style="font-size: 0.8rem; color: var(--clr-text-muted); margin-top: 0.25rem;">Try adjusting your filters or search.</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentStatus = 'all';
+let currentRole = 'all';
+
+function setFilter(type, value) {
+    if (type === 'status') {
+        currentStatus = value;
+        // Update styling for status tabs: they are the first 3 buttons
+        let tabs = document.querySelectorAll('.admin-filter-tabs > button:not(.filter-role)');
+        tabs.forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    } else if (type === 'role') {
+        currentRole = value;
+        let tabs = document.querySelectorAll('.filter-role');
+        tabs.forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+    filterTable();
+}
+
+function filterTable() {
+    let input = document.getElementById("userSearch").value.toLowerCase();
+    let rows = document.querySelectorAll('.user-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        let isRightStatus = (currentStatus === 'all' || row.dataset.status === currentStatus);
+        let isRightRole = (currentRole === 'all' || row.dataset.role === currentRole);
+        
+        if (isRightStatus && isRightRole && text.includes(input)) {
+            row.style.display = "";
+            visibleCount++;
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    let emptyJs = document.getElementById("jsEmptyRow");
+    if (emptyJs) {
+        if (visibleCount === 0 && rows.length > 0) {
+            emptyJs.style.display = "";
+        } else {
+            emptyJs.style.display = "none";
+        }
+    }
+}
+// Init Role Tab default state
+document.querySelector('.filter-role[data-role="all"]').classList.add('active');
+</script>
+{% endblock %}

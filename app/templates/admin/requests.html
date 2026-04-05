@@ -1,0 +1,140 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Borrow Requests{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+    <h1 class="admin-page-title">Borrow Requests</h1>
+    <p class="admin-page-sub">All book borrow requests across the platform</p>
+</div>
+
+<!-- ── Filter Tabs ───────────────────────────────────────────────────────── -->
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-md); margin-bottom:var(--space-xl);">
+    <div class="admin-filter-tabs">
+        <a href="{{ url_for('admin.all_requests', status='all') }}"
+           class="admin-filter-tab {% if status_filter == 'all' %}active{% endif %}">All ({{ requests|length }})</a>
+        <a href="{{ url_for('admin.all_requests', status='pending') }}"
+           class="admin-filter-tab {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+        <a href="{{ url_for('admin.all_requests', status='accepted') }}"
+           class="admin-filter-tab {% if status_filter == 'accepted' %}active{% endif %}">Accepted</a>
+        <a href="{{ url_for('admin.all_requests', status='rejected') }}"
+           class="admin-filter-tab {% if status_filter == 'rejected' %}active{% endif %}">Rejected</a>
+        <a href="{{ url_for('admin.all_requests', status='returned') }}"
+           class="admin-filter-tab {% if status_filter == 'returned' %}active{% endif %}">Returned</a>
+    </div>
+    <input type="text" class="admin-search" id="reqSearch" placeholder="Search requests…" oninput="filterReqs()">
+</div>
+
+<!-- ── Requests Table ────────────────────────────────────────────────────── -->
+<div class="admin-panel">
+    <div class="admin-panel-table">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Borrower</th>
+                    <th>Book</th>
+                    <th>Owner</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Exchange Details</th>
+                </tr>
+            </thead>
+            <tbody id="reqBody">
+                {% for req in requests %}
+                <tr data-search="{{ (req.borrower.username ~ ' ' ~ req.book.title ~ ' ' ~ req.book.owner.username) | lower }}">
+                    <td style="color:var(--clr-text-muted);">{{ loop.index }}</td>
+                    <td>
+                        <div class="admin-user-cell">
+                            <div class="admin-user-avatar" style="width:28px;height:28px;font-size:0.72rem;">{{ req.borrower.username[0].upper() }}</div>
+                            <span style="font-weight:600; color:var(--clr-text-primary);">{{ req.borrower.username }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="admin-book-cell">
+                            <span class="admin-book-title">{{ req.book.title }}</span>
+                            <span class="admin-book-author">by {{ req.book.author }}</span>
+                        </div>
+                    </td>
+                    <td style="color:var(--clr-text-muted);">{{ req.book.owner.username }}</td>
+                    <td><span class="chip chip-{{ req.book.book_type }}">{{ req.book.book_type | title }}</span></td>
+                    <td><span class="chip chip-{{ req.status | lower }}">{{ req.status }}</span></td>
+                    <td style="color:var(--clr-text-muted); font-size:0.78rem; white-space:nowrap;">
+                        {{ req.request_date.strftime('%b %d, %Y') }}<br>
+                        <span style="font-size:0.7rem;">{{ req.request_date.strftime('%H:%M') }}</span>
+                    </td>
+                    <td>
+                        {% if req.book.book_type == 'physical' and req.proposed_date %}
+                        <div style="font-size:0.78rem; color:var(--clr-text-secondary); line-height:1.6;">
+                            <div>📅 {{ req.proposed_date }}</div>
+                            <div>🕐 {{ req.proposed_time }}</div>
+                            {% if req.proposed_location %}
+                            <div>📍 {{ req.proposed_location }}</div>
+                            {% endif %}
+                        </div>
+                        {% elif req.book.book_type == 'digital' %}
+                        <span style="font-size:0.78rem; color:var(--clr-text-muted);">Digital — instant</span>
+                        {% else %}
+                        <span style="color:var(--clr-text-muted);">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="admin-empty">
+                            <div class="admin-empty-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            No requests found for this filter.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="jsEmptyRow" style="display: none;">
+                    <td colspan="8">
+                        <div class="admin-empty" style="padding:var(--space-2xl) var(--space-md);">
+                            <div class="admin-empty-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border-radius: 50%; color: var(--clr-text-muted);">
+                                ✕
+                            </div>
+                            <div style="font-weight: 500; font-size: 0.95rem;">No results found</div>
+                            <div style="font-size: 0.8rem; color: var(--clr-text-muted); margin-top: 0.25rem;">Try adjusting your filters or search.</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterReqs() {
+    var q = document.getElementById('reqSearch').value.toLowerCase();
+    var rows = document.querySelectorAll('#reqBody tr:not(#jsEmptyRow)');
+    var visibleCount = 0;
+
+    rows.forEach(function(row) {
+        var search = row.getAttribute('data-search') || '';
+        if (search.includes(q)) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    let emptyJs = document.getElementById("jsEmptyRow");
+    if (emptyJs) {
+        if (visibleCount === 0 && rows.length > 0) {
+            emptyJs.style.display = "";
+        } else {
+            emptyJs.style.display = "none";
+        }
+    }
+}
+</script>
+{% endblock %}

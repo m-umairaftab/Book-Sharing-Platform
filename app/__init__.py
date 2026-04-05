@@ -31,4 +31,10 @@ def create_app(config_class=Config):
         from app import models
         db.create_all()
 
+    from flask import request, redirect, flash, url_for
+    @app.errorhandler(413)
+    def request_entity_too_large(error):
+        flash('File is too large. Maximum file size allowed is 50MB.', 'error')
+        return redirect(request.referrer or url_for('book.add_book'))
+
     return app

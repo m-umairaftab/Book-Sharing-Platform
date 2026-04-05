@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Edit Book{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/books.css') }}">
+<style>
+.field-hint { font-size:0.73rem; margin-top:0.3rem; display:none; line-height:1.4; }
+.field-hint.error { color:#f87171; display:block; }
+.field-hint.ok    { color:#4ade80; display:block; }
+.form-group input.invalid,
+.form-group textarea.invalid { border-color:rgba(248,113,113,0.6)!important; box-shadow:0 0 0 3px rgba(248,113,113,0.12)!important; }
+.form-group input.valid,
+.form-group textarea.valid   { border-color:rgba(74,222,128,0.5)!important; box-shadow:0 0 0 3px rgba(74,222,128,0.08)!important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="book-form-card">
+
+    <div class="request-header" style="margin-bottom: var(--space-xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--glass-border);">
+        <div class="request-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <h2 style="font-size:1.6rem; margin-bottom:0.25rem;">Edit Your Book</h2>
+        <p style="color:var(--clr-text-muted); font-size:0.875rem;">Updating: <strong style="color:var(--clr-text-secondary);">{{ book.title }}</strong></p>
+    </div>
+
+    <form method="POST" action="{{ url_for('book.edit_book', book_id=book.id) }}"
+          enctype="multipart/form-data" id="editBookForm" novalidate>
+
+        <div class="form-group">
+            <label for="title">Book Title <span style="color:#f87171;">*</span></label>
+            <input type="text" id="title" name="title"
+                   value="{{ book.title }}"
+                   placeholder="e.g. The Great Gatsby"
+                   maxlength="100" required
+                   oninput="vText(this,'titleHint',2,100,'Book title')"
+                   onblur="vText(this,'titleHint',2,100,'Book title')">
+            <div class="field-hint" id="titleHint"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="author">Author <span style="color:#f87171;">*</span></label>
+            <input type="text" id="author" name="author"
+                   value="{{ book.author }}"
+                   placeholder="e.g. F. Scott Fitzgerald"
+                   maxlength="100" required
+                   oninput="vText(this,'authorHint',2,100,'Author name')"
+                   onblur="vText(this,'authorHint',2,100,'Author name')">
+            <div class="field-hint" id="authorHint"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category <span style="color:#f87171;">*</span></label>
+            <input type="text" id="category" name="category"
+                   value="{{ book.category }}"
+                   placeholder="e.g. Fiction, Science, Biography"
+                   maxlength="60" required
+                   oninput="vText(this,'categoryHint',2,60,'Category')"
+                   onblur="vText(this,'categoryHint',2,60,'Category')">
+            <div class="field-hint" id="categoryHint"></div>
+        </div>
+
+        <!-- Book type (read-only display) -->
+        <div class="form-group">
+            <label>Book Type</label>
+            <div style="display:flex; align-items:center; gap:0.5rem;
+                        padding:0.8rem 1rem; border-radius:var(--radius-md);
+                        background:rgba(255,255,255,0.04); border:1.5px solid var(--glass-border);
+                        color:var(--clr-text-secondary); font-size:0.9rem;">
+                {% if book.book_type == 'physical' %}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                Physical Book
+                {% else %}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                Digital Book
+                {% endif %}
+                <span style="font-size:0.72rem; color:var(--clr-text-muted); margin-left:auto;">Cannot be changed</span>
+            </div>
+        </div>
+
+        <!-- Physical fields -->
+        {% if book.book_type == 'physical' %}
+        <div class="form-group">
+            <label for="location_notes">Location / Pickup Notes <span style="color:#f87171;">*</span></label>
+            <textarea id="location_notes" name="location_notes" rows="3"
+                      placeholder="e.g. Near Main Library, Available Mon–Wed 10am–12pm"
+                      maxlength="300" required
+                      oninput="vTextarea(this,'locationHint',5,300,'Location notes')"
+                      onblur="vTextarea(this,'locationHint',5,300,'Location notes')">{{ book.location_notes or '' }}</textarea>
+            <div class="field-hint" id="locationHint"></div>
+        </div>
+        {% endif %}
+
+        <!-- Digital fields -->
+        {% if book.book_type == 'digital' %}
+        <div class="digital-fields-box" style="border:1px solid var(--glass-border); border-radius:var(--radius-md); padding:var(--space-lg); margin-bottom:var(--space-lg);">
+            <p style="font-size:0.8rem; color:var(--clr-text-muted); margin-bottom:var(--space-md);">
+                Current file/link:
+                {% if book.file_path %}
+                    <span style="color:#60a5fa;">📄 {{ book.file_path }}</span>
+                {% elif book.download_link %}
+                    <span style="color:#a5b4fc;">🔗 {{ book.download_link }}</span>
+                {% else %}
+                    <span>None</span>
+                {% endif %}
+            </p>
+            <div class="form-group">
+                <label for="file_upload">Replace File <span style="color:var(--clr-text-muted); font-size:0.8em;">(optional)</span></label>
+                <input type="file" id="file_upload" name="file_upload" accept=".pdf,.epub,.mobi,.txt,.zip" onchange="vFile(this, 'fileHint', 50)">
+                <div class="field-hint" id="fileHint">Optional. Max 50MB limit.</div>
+            </div>
+            <div class="digital-fields-or">— or update link —</div>
+            <div class="form-group">
+                <label for="download_link">External Download Link</label>
+                <input type="url" id="download_link" name="download_link"
+                       value="{{ book.download_link or '' }}"
+                       placeholder="https://example.com/book.pdf"
+                       oninput="vUrl(this,'linkHint')" onblur="vUrl(this,'linkHint')">
+                <div class="field-hint" id="linkHint"></div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="display:flex; gap:var(--space-md); flex-wrap:wrap; margin-top:var(--space-sm);">
+            <button type="submit" class="btn btn-primary" style="flex:1; padding:0.9rem; font-size:1rem; min-width:180px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Save Changes
+            </button>
+            <a href="{{ url_for('main.dashboard') }}"
+               style="flex:1; display:flex; align-items:center; justify-content:center; gap:0.4rem;
+                      padding:0.9rem; border-radius:var(--radius-md); min-width:120px;
+                      background:transparent; border:1.5px solid var(--glass-border);
+                      color:var(--clr-text-secondary); font-weight:600; font-size:0.9rem;
+                      text-decoration:none; transition:all var(--dur-fast) var(--ease);">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setHint(id, msg, isError) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg; el.className = 'field-hint ' + (isError ? 'error' : 'ok');
+}
+function setState(el, valid) { el.classList.toggle('invalid',!valid); el.classList.toggle('valid',valid); }
+
+function vText(el, hintId, min, max, label) {
+    var v = el.value;
+    if (!v.trim()) { setHint(hintId,label+' is required.',true); setState(el,false); return false; }
+    if (v.trim() !== v) { setHint(hintId,'Remove leading/trailing spaces.',true); setState(el,false); return false; }
+    if (v.trim().length < min) { setHint(hintId,'Min. '+min+' characters required.',true); setState(el,false); return false; }
+    if (v.length > max) { setHint(hintId,'Max. '+max+' characters allowed.',true); setState(el,false); return false; }
+    setHint(hintId,'✓ Looks good!',false); setState(el,true); return true;
+}
+function vTextarea(el, hintId, min, max, label) {
+    var v = el.value;
+    if (!v.trim()) { setHint(hintId,label+' is required.',true); setState(el,false); return false; }
+    if (v.trim().length < min) { setHint(hintId,'Min. '+min+' characters required.',true); setState(el,false); return false; }
+    if (v.length > max) { setHint(hintId,'Max. '+max+' characters allowed.',true); setState(el,false); return false; }
+    setHint(hintId,'✓ Looks good!',false); setState(el,true); return true;
+}
+function vUrl(el, hintId) {
+    var v = el.value.trim();
+    if (!v) { el.classList.remove('invalid','valid'); if (document.getElementById(hintId)) document.getElementById(hintId).style.display='none'; return true; }
+    try { new URL(v); setHint(hintId,'✓ Valid URL!',false); setState(el,true); return true; }
+    catch(e) { setHint(hintId,'Please enter a valid URL (https://…)',true); setState(el,false); return false; }
+}
+
+function vFile(el, hintId, maxMB) {
+    if (el.files && el.files.length > 0) {
+        var sizeMB = el.files[0].size / (1024 * 1024);
+        if (sizeMB > maxMB) {
+            setHint(hintId, 'File is too large! Maximum ' + maxMB + 'MB allowed.', true);
+            setState(el, false);
+            return false;
+        } else {
+            setHint(hintId, '✓ File size is acceptable.', false);
+            setState(el, true);
+            return true;
+        }
+    } else {
+        setHint(hintId, 'Optional. Max ' + maxMB + 'MB limit.', false);
+        el.classList.remove('invalid', 'valid');
+        return true;
+    }
+}
+
+document.getElementById('editBookForm').addEventListener('submit', function(e) {
+    var ok = true;
+    if (!vText(document.getElementById('title'),'titleHint',2,100,'Book title')) ok=false;
+    if (!vText(document.getElementById('author'),'authorHint',2,100,'Author name')) ok=false;
+    if (!vText(document.getElementById('category'),'categoryHint',2,60,'Category')) ok=false;
+    var locEl = document.getElementById('location_notes');
+    if (locEl && !vTextarea(locEl,'locationHint',5,300,'Location notes')) ok=false;
+    var fileEl = document.getElementById('file_upload');
+    if (fileEl && !vFile(fileEl, 'fileHint', 50)) ok=false;
+    if (!ok) e.preventDefault();
+});
+</script>
+{% endblock %}

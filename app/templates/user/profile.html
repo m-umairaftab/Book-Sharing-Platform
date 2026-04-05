@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+/* ── Profile Header Banner ──────────────────── */
+.profile-header-banner {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xl);
+}
+
+.profile-user-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+}
+
+.profile-avatar-large {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563EB, #6366f1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; font-weight: 800; color: #fff;
+    font-family: var(--font-heading);
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.2);
+    flex-shrink: 0;
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-name-lg {
+    font-size: 1.5rem; font-weight: 800;
+    font-family: var(--font-heading);
+    color: var(--clr-text-primary);
+    line-height: 1.2;
+}
+
+.profile-email-meta {
+    font-size: 0.85rem; color: var(--clr-text-muted);
+    margin-top: 0.25rem; word-break: break-all;
+}
+
+.profile-role-badge {
+    display: inline-flex; align-items: center; margin-top: var(--space-sm);
+    padding: 3px 12px; border-radius: var(--radius-full);
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; align-self: flex-start;
+}
+.profile-role-admin  { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+.profile-role-member { background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+
+/* ── Profile Stats ──────────────────────────── */
+.profile-stats-container {
+    display: flex;
+    gap: var(--space-lg);
+}
+
+.profile-stat-box {
+    text-align: center;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-xl);
+    min-width: 100px;
+}
+
+.profile-stat-val {
+    font-size: 1.6rem; font-weight: 800; font-family: var(--font-heading);
+    color: var(--clr-text-primary); line-height: 1;
+}
+.profile-stat-lbl {
+    font-size: 0.75rem; color: var(--clr-text-muted); margin-top: 0.2rem;
+    font-weight: 500;
+}
+
+/* ── Password toggle wrapper ────────────────── */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 2.8rem; }
+.pw-toggle {
+    position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--clr-text-muted);
+    cursor: pointer; padding: 0; line-height: 1;
+    transition: color var(--dur-fast);
+}
+.pw-toggle:hover { color: var(--clr-text-primary); }
+
+/* ── Validation error hint ──────────────────── */
+.field-hint {
+    font-size: 0.73rem; margin-top: 0.3rem;
+    display: none; line-height: 1.4;
+}
+.field-hint.error { color: #f87171; display: block; }
+.field-hint.ok    { color: #4ade80; display: block; }
+
+.form-group input.invalid { border-color: rgba(248,113,113,0.6) !important; box-shadow: 0 0 0 3px rgba(248,113,113,0.12) !important; }
+.form-group input.valid   { border-color: rgba(74,222,128,0.5) !important; box-shadow: 0 0 0 3px rgba(74,222,128,0.08) !important; }
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width: 768px) {
+    .profile-header-banner { flex-direction: column; align-items: flex-start; gap: var(--space-xl); }
+    .profile-stats-container { width: 100%; justify-content: space-between; gap: var(--space-sm); }
+    .profile-stat-box { flex: 1; padding: var(--space-md) var(--space-sm); min-width: 0; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div style="margin-bottom: var(--space-xl);">
+    <h1 style="font-size:1.75rem; font-weight:800; font-family:var(--font-heading);
+               background:linear-gradient(135deg,#fff 40%,#93c5fd);
+               -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+               background-clip:text; margin-bottom:0.3rem;">My Profile</h1>
+    <p style="color:var(--clr-text-muted); font-size:0.875rem;">Manage your account information and security</p>
+</div>
+
+<!-- ── Responsive Full-Width Hero ────────────────────────────────────────── -->
+<div class="profile-header-banner">
+    <div class="profile-user-info">
+        <div class="profile-avatar-large">{{ current_user.username[0].upper() }}</div>
+        <div class="profile-details">
+            <div class="profile-name-lg">{{ current_user.username }}</div>
+            <div class="profile-email-meta">{{ current_user.email }}</div>
+            <span class="profile-role-badge profile-role-{{ current_user.role }}">{{ current_user.role }}</span>
+        </div>
+    </div>
+
+    <div class="profile-stats-container">
+        <div class="profile-stat-box">
+            <div class="profile-stat-val">{{ shared_count }}</div>
+            <div class="profile-stat-lbl">Shared</div>
+        </div>
+        <div class="profile-stat-box">
+            <div class="profile-stat-val">{{ borrowed_count }}</div>
+            <div class="profile-stat-lbl">Borrowed</div>
+        </div>
+        <div class="profile-stat-box">
+            <div class="profile-stat-val">{{ returned_count }}</div>
+            <div class="profile-stat-lbl">Returned</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Setup Dashboard Grid for Forms (Side-by-Side on Desktop) ────────── -->
+<div class="dash-grid">
+
+    <!-- ── Left: Update Personal Info ────────────────────────────────────── -->
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <div class="dash-panel-title-group">
+                <div class="dash-panel-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                    <h2 class="dash-panel-title">Personal Information</h2>
+                    <p class="dash-panel-sub">Update your username and email</p>
+                </div>
+            </div>
+        </div>
+        <div class="dash-panel-body" style="padding: var(--space-xl);">
+            <form method="POST" action="{{ url_for('main.profile') }}" id="infoForm" novalidate>
+                <input type="hidden" name="action" value="update_info">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"
+                           value="{{ current_user.username }}"
+                           placeholder="3–20 characters, letters, numbers, underscore"
+                           minlength="3" maxlength="20" required
+                           oninput="validateUsername(this)" onblur="validateUsername(this)">
+                    <div class="field-hint" id="usernameHint"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email"
+                           value="{{ current_user.email }}"
+                           placeholder="your@email.com"
+                           maxlength="120" required
+                           oninput="validateEmail(this)" onblur="validateEmail(this)">
+                    <div class="field-hint" id="emailHint"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number (Optional)</label>
+                    <input type="tel" id="phone" name="phone"
+                           value="{{ current_user.phone or '' }}"
+                           placeholder="e.g. 03001234567"
+                           maxlength="20"
+                           oninput="validatePhone(this)" onblur="validatePhone(this)">
+                    <div class="field-hint" id="phoneHint"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top:var(--space-md); width:100%;" id="infoSubmit">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Right: Change Password ────────────────────────────────────────── -->
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <div class="dash-panel-title-group">
+                <div class="dash-panel-icon-box dash-panel-icon-box-indigo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div>
+                    <h2 class="dash-panel-title">Change Password</h2>
+                    <p class="dash-panel-sub">You'll be signed out after changing</p>
+                </div>
+            </div>
+        </div>
+        <div class="dash-panel-body" style="padding: var(--space-xl);">
+            <form method="POST" action="{{ url_for('main.profile') }}" id="pwForm" novalidate>
+                <input type="hidden" name="action" value="change_password">
+
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="current_password" name="current_password"
+                               placeholder="Enter current password" required maxlength="128">
+                        <button type="button" class="pw-toggle" onclick="togglePw('current_password', this)" tabindex="-1">
+                            <svg id="eye_current" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><eye/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="new_password" name="new_password"
+                               placeholder="Min. 6 characters" required minlength="6" maxlength="128"
+                               oninput="validateNewPw(this)" onblur="validateNewPw(this)">
+                        <button type="button" class="pw-toggle" onclick="togglePw('new_password', this)" tabindex="-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                    <div class="field-hint" id="newPwHint"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm New Password</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="confirm_password" name="confirm_password"
+                               placeholder="Repeat new password" required maxlength="128"
+                               oninput="validateConfirmPw(this)" onblur="validateConfirmPw(this)">
+                        <button type="button" class="pw-toggle" onclick="togglePw('confirm_password', this)" tabindex="-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                    <div class="field-hint" id="confirmPwHint"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top:var(--space-md); width:100%;" id="pwSubmit"
+                        onclick="return validatePwForm()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ── Eye toggle ─────────────────────────────────────────────────────── */
+function togglePw(inputId, btn) {
+    var inp = document.getElementById(inputId);
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.innerHTML = show
+        ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+
+/* ── Validators ─────────────────────────────────────────────────────── */
+function setHint(id, msg, isError) {
+    var el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'field-hint ' + (isError ? 'error' : 'ok');
+}
+function setInputState(el, valid) {
+    el.classList.toggle('invalid', !valid);
+    el.classList.toggle('valid', valid);
+}
+
+function validateUsername(el) {
+    var v = el.value.trim();
+    if (!v) { setHint('usernameHint', 'Username is required.', true); setInputState(el, false); return false; }
+    if (v.length < 3) { setHint('usernameHint', 'Min. 3 characters required.', true); setInputState(el, false); return false; }
+    if (v.length > 20) { setHint('usernameHint', 'Max. 20 characters allowed.', true); setInputState(el, false); return false; }
+    if (/\s/.test(v)) { setHint('usernameHint', 'Spaces are not allowed in username.', true); setInputState(el, false); return false; }
+    if (!/^[a-zA-Z0-9_.]+$/.test(v)) { setHint('usernameHint', 'Only letters, numbers, underscore (_) and dot (.) allowed.', true); setInputState(el, false); return false; }
+    setHint('usernameHint', '✓ Looks good!', false); setInputState(el, true); return true;
+}
+
+function validateEmail(el) {
+    var v = el.value.trim();
+    if (!v) { setHint('emailHint', 'Email is required.', true); setInputState(el, false); return false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setHint('emailHint', 'Please enter a valid email address.', true); setInputState(el, false); return false; }
+    if (v.length > 120) { setHint('emailHint', 'Email too long (max 120 chars).', true); setInputState(el, false); return false; }
+    setHint('emailHint', '✓ Valid email!', false); setInputState(el, true); return true;
+}
+
+function validatePhone(el) {
+    var v = el.value.trim();
+    if (!v) { setHint('phoneHint', '', false); el.classList.remove('invalid', 'valid'); return true; } // Optional
+    if (!/^[0-9+\-\s()]+$/.test(v)) { setHint('phoneHint', 'Invalid characters in phone number.', true); setInputState(el, false); return false; }
+    if (v.length < 10) { setHint('phoneHint', 'Number seems too short.', true); setInputState(el, false); return false; }
+    setHint('phoneHint', '✓ Valid format!', false); setInputState(el, true); return true;
+}
+
+function validateNewPw(el) {
+    var v = el.value;
+    if (!v) { setHint('newPwHint', 'New password is required.', true); setInputState(el, false); return false; }
+    if (v.length < 6) { setHint('newPwHint', 'Min. 6 characters required.', true); setInputState(el, false); return false; }
+    if (v.length > 128) { setHint('newPwHint', 'Password too long (max 128 chars).', true); setInputState(el, false); return false; }
+    if (v.trim() !== v) { setHint('newPwHint', 'Password cannot start or end with spaces.', true); setInputState(el, false); return false; }
+    setHint('newPwHint', '✓ Strong enough!', false); setInputState(el, true); return true;
+}
+
+function validateConfirmPw(el) {
+    var v = el.value;
+    var np = document.getElementById('new_password').value;
+    if (!v) { setHint('confirmPwHint', 'Please confirm your new password.', true); setInputState(el, false); return false; }
+    if (v !== np) { setHint('confirmPwHint', 'Passwords do not match.', true); setInputState(el, false); return false; }
+    setHint('confirmPwHint', '✓ Passwords match!', false); setInputState(el, true); return true;
+}
+
+function validatePwForm() {
+    var curPw = document.getElementById('current_password').value;
+    if (!curPw) { alert('Please enter your current password.'); return false; }
+    var n = validateNewPw(document.getElementById('new_password'));
+    var c = validateConfirmPw(document.getElementById('confirm_password'));
+    return n && c;
+}
+
+/* ── Info Form Validation ───────────────────────────────────────────── */
+document.getElementById('infoForm').addEventListener('submit', function(e) {
+    var u = validateUsername(document.getElementById('username'));
+    var em = validateEmail(document.getElementById('email'));
+    var p = validatePhone(document.getElementById('phone'));
+    if (!u || !em || !p) e.preventDefault();
+});
+</script>
+{% endblock %}

@@ -25,10 +25,13 @@ def login():
 
         user = User.query.filter_by(email=email).first()
         if user and user.check_password(password):
+            if user.is_blocked:
+                flash('Your account has been blocked. Please contact the administrator.', 'error')
+                return render_template('auth/login.html')
             login_user(user)
             flash('Welcome back, {}! 👋'.format(user.username), 'success')
-            next_page = request.args.get('next')
-            return redirect(next_page) if next_page else redirect(url_for('main.index'))
+            next_page = request.form.get('next') or request.args.get('next')
+            return redirect(next_page) if next_page else redirect(url_for('main.dashboard'))
         else:
             flash('Invalid email or password. Please try again.', 'error')
 

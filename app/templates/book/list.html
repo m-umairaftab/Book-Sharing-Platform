@@ -7,16 +7,42 @@
 
 {% block content %}
 
+<!-- ── Page Header ─────────────────────────────────────────────────────────── -->
 <div class="books-page-header">
-    <h2>Browse Books</h2>
+    <div>
+        <h1 class="page-title" style="font-size: clamp(1.6rem, 4vw, 2.5rem); margin-bottom: 0.25rem;">Browse Books</h1>
+        <p class="page-subtitle" style="font-size: 0.92rem;">Discover books shared by your community</p>
+    </div>
     {% if current_user.is_authenticated %}
     <a href="{{ url_for('book.add_book') }}" class="btn btn-primary">+ Share a Book</a>
     {% endif %}
 </div>
 
-<div class="books-grid">
+<!-- ── Search / Filter Bar ────────────────────────────────────────────────── -->
+<div class="books-filter-bar">
+    <input type="text" id="bookSearch" class="books-search" placeholder="Search by title, author or category…" oninput="filterBooks()">
+    <div class="books-filter-pills">
+        <button class="filter-pill active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-pill" onclick="setFilter('physical', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Physical
+        </button>
+        <button class="filter-pill" onclick="setFilter('digital', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            Digital
+        </button>
+        <button class="filter-pill" onclick="setFilter('available', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Available
+        </button>
+    </div>
+</div>
+
+<!-- ── Books Grid ─────────────────────────────────────────────────────────── -->
+<div class="books-grid" id="booksGrid">
     {% for book in books %}
-    <div class="book-card">
+    <div class="book-card" data-type="{{ book.book_type }}" data-status="{{ book.status | lower }}"
+         data-search="{{ (book.title ~ ' ' ~ book.author ~ ' ' ~ book.category) | lower }}">
         <div class="book-card-header">
             <span class="badge {{ book.book_type }}">{{ book.book_type | title }}</span>
             <span class="category">{{ book.category }}</span>
@@ -30,7 +56,7 @@
             {% elif book.book_type == 'digital' %}
                 <p><strong>Format:</strong> Digital Download</p>
             {% endif %}
-            <p><strong>Status:</strong> <span class="status-{{ book.status | lower }}">{{ book.status }}</span></p>
+            <p><strong>Status:</strong> <span class="card-status-badge card-status-{{ book.status | lower }}">{{ book.status }}</span></p>
         </div>
         <div class="book-actions">
             <a href="{{ url_for('book.book_detail', book_id=book.id) }}" class="btn view-btn">View &amp; Request</a>
@@ -42,10 +68,46 @@
         <h3>No books available yet</h3>
         <p>No books are available for sharing right now.</p>
         {% if current_user.is_authenticated %}
-        <p style="margin-top: 1rem;"><a href="{{ url_for('book.add_book') }}">Be the first to share one!</a></p>
+        <p style="margin-top: 1rem;"><a href="{{ url_for('book.add_book') }}" style="color:var(--clr-accent);">Be the first to share one!</a></p>
         {% endif %}
     </div>
     {% endfor %}
 </div>
 
+<!-- Empty search state -->
+<div class="no-books" id="noResults" style="display:none; margin-top:2rem;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🔎</div>
+    <h3>No results found</h3>
+    <p>Try a different search term or filter.</p>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var currentFilter = 'all';
+
+    function setFilter(type, btn) {
+        currentFilter = type;
+        document.querySelectorAll('.filter-pill').forEach(function(p){ p.classList.remove('active'); });
+        btn.classList.add('active');
+        filterBooks();
+    }
+
+    function filterBooks() {
+        var query  = document.getElementById('bookSearch').value.toLowerCase().trim();
+        var cards  = document.querySelectorAll('.book-card');
+        var shown  = 0;
+
+        cards.forEach(function(card) {
+            var matchType   = currentFilter === 'all' || card.dataset.type === currentFilter || card.dataset.status === currentFilter;
+            var matchSearch = !query || card.dataset.search.includes(query);
+            var visible = matchType && matchSearch;
+            card.style.display = visible ? '' : 'none';
+            if (visible) shown++;
+        });
+
+        document.getElementById('noResults').style.display = (shown === 0 && cards.length > 0) ? 'block' : 'none';
+    }
+</script>
 {% endblock %}

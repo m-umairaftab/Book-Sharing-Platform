@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} — BookShare Admin</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <style>
+        /* Override global navbar for admin portal to align with sidebar */
+        .navbar { max-width: 100% !important; padding-right: var(--space-2xl); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-mode">
+
+    <!-- ─── Top Nav ──────────────────────────────────────────────────────── -->
+    <header class="site-header">
+        <nav class="navbar">
+            <div style="display:flex; align-items:center;">
+                <button class="nav-toggle" id="adminSidebarToggle" aria-label="Toggle Sidebar" style="margin-right:var(--space-sm); display:none;">
+                    <span></span><span></span><span></span>
+                </button>
+                <a href="{{ url_for('admin.dashboard') }}" class="nav-logo">
+                    <span class="nav-logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                    </span>
+                    <span class="nav-logo-text">Book<span class="nav-logo-accent">Share</span></span>
+                </a>
+            </div>
+            
+            <div class="admin-top-actions">
+                <span class="admin-badge-hide-mobile" style="font-size:0.7rem; padding:3px 10px; border-radius:9999px; background:rgba(239,68,68,0.15); color:#fca5a5; border:1px solid rgba(239,68,68,0.3); font-weight:700; letter-spacing:0.5px;">ADMIN</span>
+                <a href="{{ url_for('main.dashboard') }}" class="nav-link" style="font-size:0.85rem; padding-right:10px; white-space:nowrap;">← User View</a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-btn nav-btn-outline hide-mobile" style="font-size:0.75rem; padding:0.3rem 0.8rem;">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ── Toast Flash Messages ───────────────────────────────────────────── -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container" id="toastContainer">
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}" role="alert">
+                        <span class="toast-icon">
+                            {% if category == 'success' %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            {% elif category == 'error' %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            {% else %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            {% endif %}
+                        </span>
+                        <span class="toast-message">{{ message | safe }}</span>
+                        <button class="toast-close" onclick="this.parentElement.remove()" aria-label="Close">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ─── Layout ───────────────────────────────────────────────────────── -->
+    <div class="admin-layout">
+        <div class="admin-sidebar-overlay" id="adminSidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="admin-sidebar-brand">
+                <div class="admin-sidebar-brand-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="admin-sidebar-brand-text">
+                    Control Panel
+                    <span>BookShare Admin</span>
+                </div>
+            </div>
+
+            <div class="admin-nav-section">
+                <p class="admin-nav-label">Overview</p>
+                <a href="{{ url_for('admin.dashboard') }}"
+                   class="admin-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    Dashboard
+                </a>
+            </div>
+
+            <div class="admin-nav-section">
+                <p class="admin-nav-label">Management</p>
+                <a href="{{ url_for('admin.users') }}"
+                   class="admin-nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Users
+                </a>
+                <a href="{{ url_for('admin.books') }}"
+                   class="admin-nav-link {% if request.endpoint == 'admin.books' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    Books
+                </a>
+                <a href="{{ url_for('admin.all_requests') }}"
+                   class="admin-nav-link {% if request.endpoint == 'admin.all_requests' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    Borrow Requests
+                </a>
+            </div>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-sidebar-user">
+                    <div class="admin-sidebar-avatar">{{ current_user.username[0].upper() }}</div>
+                    <div class="admin-sidebar-user-info" style="flex: 1;">
+                        <div class="admin-sidebar-user-name">{{ current_user.username }}</div>
+                        <div class="admin-sidebar-user-role">Administrator</div>
+                    </div>
+                </div>
+                <!-- Mobile only Sidebar Logout -->
+                <a href="{{ url_for('auth.logout') }}" class="admin-nav-link show-mobile" style="margin-top:0.8rem; color: #fca5a5;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="admin-main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        // Auto-dismiss toasts after 4.5s
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.toast').forEach(function (toast, i) {
+                setTimeout(function () {
+                    toast.classList.add('toast-hide');
+                    setTimeout(function () { if (toast.parentElement) toast.remove(); }, 400);
+                }, 4500 + i * 300);
+            });
+        });
+    </script>
+
+    <!-- Base Scripts -->
+    <script>
+        document.getElementById('adminSidebarToggle').addEventListener('click', function() {
+            document.body.classList.toggle('sidebar-open');
+        });
+        document.getElementById('adminSidebarOverlay').addEventListener('click', function() {
+            document.body.classList.remove('sidebar-open');
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

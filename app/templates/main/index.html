@@ -8,48 +8,118 @@
     <div class="hero-glow hero-glow-1"></div>
     <div class="hero-glow hero-glow-2"></div>
     <div class="hero-content">
-        <div class="hero-badge">📚 Community Book Exchange</div>
+        <div class="hero-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Community Book Exchange
+        </div>
         <h1 class="page-title">Share Books,<br>Build Community</h1>
         <p class="page-subtitle">
             Discover, borrow, and share physical &amp; digital books with people around you.
             Your next favorite read is one click away.
         </p>
         <div class="hero-actions">
-            <a href="{{ url_for('book.list_books') }}" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1rem;">
+            <a href="{{ url_for('book.list_books') }}" class="btn btn-primary btn-hero">
                 Browse Books →
             </a>
             {% if not current_user.is_authenticated %}
-            <a href="{{ url_for('auth.register') }}" class="btn-secondary" style="padding: 0.85rem 2rem; font-size: 1rem;">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline btn-hero">
                 Join Free
             </a>
+            {% else %}
+            <a href="{{ url_for('book.add_book') }}" class="btn btn-outline btn-hero">
+                Share a Book
+            </a>
             {% endif %}
+        </div>
+
+        <!-- Micro stats -->
+        <div class="hero-micro-stats">
+            <div class="hero-micro-stat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                Physical &amp; Digital Books
+            </div>
+            <div class="hero-micro-dot"></div>
+            <div class="hero-micro-stat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Easy Borrow Requests
+            </div>
+            <div class="hero-micro-dot"></div>
+            <div class="hero-micro-stat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Moderated Community
+            </div>
         </div>
     </div>
 </section>
 
 <!-- ── Features Section ──────────────────────────────────────────────────── -->
 <section class="features">
+    <div class="features-header">
+        <h2 class="features-title">Why BookShare?</h2>
+        <p class="features-subtitle">Everything you need to share and discover books in your community</p>
+    </div>
     <div class="feature-card-grid">
 
         <div class="feature-item">
-            <div class="feature-icon">📚</div>
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
             <h3>Physical &amp; Digital</h3>
             <p>Share offline books by arranging meet-ups, or upload EPUB/PDF files for instant digital borrowing.</p>
         </div>
 
         <div class="feature-item">
-            <div class="feature-icon">🤝</div>
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
             <h3>Easy Requests</h3>
             <p>Propose a date, time, and location to the book owner in a single click. Track everything from your dashboard.</p>
         </div>
 
         <div class="feature-item">
-            <div class="feature-icon">🛡️</div>
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
             <h3>Secure Community</h3>
             <p>Moderated platform that tracks availability status in real time and keeps the community safe.</p>
         </div>
 
+        <div class="feature-item">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Instant Access</h3>
+            <p>Digital books are available immediately after approval — no waiting, no delays.</p>
+        </div>
+
     </div>
 </section>
+
+<!-- ── CTA Section ───────────────────────────────────────────────────────── -->
+{% if not current_user.is_authenticated %}
+<section class="cta-section">
+    <div class="cta-glow"></div>
+    <div class="cta-content">
+        <h2 class="cta-title">Ready to Start Sharing?</h2>
+        <p class="cta-sub">Join BookShare today — it's free, easy, and community-driven.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-hero">Create Free Account →</a>
+            <a href="{{ url_for('book.list_books') }}" class="btn btn-outline btn-hero">Browse Books</a>
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="cta-section">
+    <div class="cta-glow"></div>
+    <div class="cta-content">
+        <h2 class="cta-title">What Would You Like to Do?</h2>
+        <p class="cta-sub">Share your books with the community or discover something new to read.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('book.add_book') }}" class="btn btn-primary btn-hero">📚 Share a Book</a>
+            <a href="{{ url_for('book.list_books') }}" class="btn btn-outline btn-hero">Browse Books</a>
+        </div>
+    </div>
+</section>
+{% endif %}
 
 {% endblock %}

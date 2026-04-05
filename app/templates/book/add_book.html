@@ -3,84 +3,206 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/books.css') }}">
+<style>
+.field-hint { font-size:0.73rem; margin-top:0.3rem; display:none; line-height:1.4; }
+.field-hint.error { color:#f87171; display:block; }
+.field-hint.ok    { color:#4ade80; display:block; }
+.form-group input.invalid,
+.form-group textarea.invalid { border-color:rgba(248,113,113,0.6)!important; box-shadow:0 0 0 3px rgba(248,113,113,0.12)!important; }
+.form-group input.valid,
+.form-group textarea.valid   { border-color:rgba(74,222,128,0.5)!important; box-shadow:0 0 0 3px rgba(74,222,128,0.08)!important; }
+</style>
 {% endblock %}
 
 {% block content %}
 <div class="book-form-card">
-    <h2>Share a New Book</h2>
 
-    <form method="POST" action="{{ url_for('book.add_book') }}" enctype="multipart/form-data">
+    <div class="request-header" style="margin-bottom: var(--space-xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--glass-border);">
+        <div class="request-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <h2 style="font-size:1.6rem; margin-bottom:0.25rem;">Share a New Book</h2>
+        <p style="color:var(--clr-text-muted); font-size:0.875rem;">Fill in the details and make your book available to the community</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('book.add_book') }}" enctype="multipart/form-data" id="addBookForm" novalidate>
 
         <div class="form-group">
-            <label for="title">Book Title</label>
-            <input type="text" id="title" name="title" placeholder="e.g. The Great Gatsby" required>
+            <label for="title">Book Title <span style="color:#f87171;">*</span></label>
+            <input type="text" id="title" name="title"
+                   placeholder="e.g. The Great Gatsby"
+                   maxlength="100" required
+                   value="{{ form_data.get('title', '') if form_data else '' }}"
+                   oninput="vText(this,'titleHint',2,100,'Book title')"
+                   onblur="vText(this,'titleHint',2,100,'Book title')">
+            <div class="field-hint" id="titleHint"></div>
         </div>
 
         <div class="form-group">
-            <label for="author">Author</label>
-            <input type="text" id="author" name="author" placeholder="e.g. F. Scott Fitzgerald" required>
+            <label for="author">Author <span style="color:#f87171;">*</span></label>
+            <input type="text" id="author" name="author"
+                   placeholder="e.g. F. Scott Fitzgerald"
+                   maxlength="100" required
+                   value="{{ form_data.get('author', '') if form_data else '' }}"
+                   oninput="vText(this,'authorHint',2,100,'Author name')"
+                   onblur="vText(this,'authorHint',2,100,'Author name')">
+            <div class="field-hint" id="authorHint"></div>
         </div>
 
         <div class="form-group">
-            <label for="category">Category</label>
-            <input type="text" id="category" name="category" placeholder="e.g. Fiction, Science, Biography" required>
+            <label for="category">Category <span style="color:#f87171;">*</span></label>
+            <input type="text" id="category" name="category"
+                   placeholder="e.g. Fiction, Science, Biography"
+                   maxlength="60" required
+                   value="{{ form_data.get('category', '') if form_data else '' }}"
+                   oninput="vText(this,'categoryHint',2,60,'Category')"
+                   onblur="vText(this,'categoryHint',2,60,'Category')">
+            <div class="field-hint" id="categoryHint"></div>
         </div>
 
         <div class="form-group">
-            <label for="book_type">Book Type</label>
+            <label for="book_type">Book Type <span style="color:#f87171;">*</span></label>
             <select id="book_type" name="book_type" required onchange="toggleFields()">
-                <option value="physical" selected>Physical Book</option>
-                <option value="digital">Digital Book</option>
+                <option value="physical" {% if not form_data or form_data.get('book_type') == 'physical' %}selected{% endif %}>📖 Physical Book</option>
+                <option value="digital" {% if form_data and form_data.get('book_type') == 'digital' %}selected{% endif %}>💻 Digital Book</option>
             </select>
         </div>
 
         <!-- Physical Fields -->
         <div id="physical-fields" class="type-fields">
             <div class="form-group">
-                <label for="location_notes">Location / Pickup Notes</label>
+                <label for="location_notes">Location / Pickup Notes <span style="color:#f87171;">*</span></label>
                 <textarea id="location_notes" name="location_notes" rows="3"
-                          placeholder="e.g. Near Main Library, Available Mon–Wed 10am–12pm"></textarea>
+                          placeholder="e.g. Near Main Library, Available Mon–Wed 10am–12pm"
+                          maxlength="300" required
+                          oninput="vTextarea(this,'locationHint',5,300,'Location notes')"
+                          onblur="vTextarea(this,'locationHint',5,300,'Location notes')">{{ form_data.get('location_notes', '') if form_data else '' }}</textarea>
+                <div class="field-hint" id="locationHint"></div>
             </div>
         </div>
 
         <!-- Digital Fields -->
         <div id="digital-fields" class="type-fields digital-fields-box" style="display: none;">
             <div class="form-group">
-                <label for="file_upload">Upload Book File (.pdf, .epub, .zip)</label>
-                <input type="file" id="file_upload" name="file_upload" accept=".pdf,.epub,.mobi,.txt,.zip">
+                <label for="file_upload">Upload Book File <span style="color:var(--clr-text-muted); font-size:0.8em;">.pdf, .epub, .zip…</span></label>
+                <input type="file" id="file_upload" name="file_upload" accept=".pdf,.epub,.mobi,.txt,.zip" onchange="vFile(this, 'fileHint', 50)">
+                <div class="field-hint" id="fileHint">Optional. Max 50MB limit.</div>
             </div>
             <div class="digital-fields-or">— or —</div>
             <div class="form-group">
                 <label for="download_link">External Download Link</label>
-                <input type="url" id="download_link" name="download_link" placeholder="https://example.com/book.pdf">
+                <input type="url" id="download_link" name="download_link"
+                       placeholder="https://example.com/book.pdf"
+                       value="{{ form_data.get('download_link', '') if form_data else '' }}"
+                       oninput="vUrl(this,'linkHint')" onblur="vUrl(this,'linkHint')">
+                <div class="field-hint" id="linkHint"></div>
             </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; margin-top: 0.5rem; font-size: 1rem;">
-            Confirm &amp; Share
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.9rem; margin-top:0.5rem; font-size:1rem;">
+            Confirm &amp; Share →
         </button>
 
     </form>
 </div>
-
 {% endblock %}
 
 {% block scripts %}
 <script>
-    function toggleFields() {
-        var type = document.getElementById('book_type').value;
-        var physical = document.getElementById('physical-fields');
-        var digital  = document.getElementById('digital-fields');
-        if (type === 'physical') {
-            physical.style.display = 'block';
-            digital.style.display  = 'none';
-            document.getElementById('file_upload').value    = '';
-            document.getElementById('download_link').value  = '';
+/* ── Shared validators ─────────────────────────────────────────────── */
+function setHint(id, msg, isError) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg; el.className = 'field-hint ' + (isError ? 'error' : 'ok');
+}
+function setState(el, valid) { el.classList.toggle('invalid',!valid); el.classList.toggle('valid',valid); }
+
+function vText(el, hintId, min, max, label) {
+    var v = el.value;
+    if (!v.trim()) { setHint(hintId, label+' is required.',true); setState(el,false); return false; }
+    if (v.trim() !== v) { setHint(hintId, 'Remove leading/trailing spaces.',true); setState(el,false); return false; }
+    if (v.trim().length < min) { setHint(hintId,'Min. '+min+' characters required.',true); setState(el,false); return false; }
+    if (v.length > max) { setHint(hintId,'Max. '+max+' characters allowed.',true); setState(el,false); return false; }
+    setHint(hintId,'✓ Looks good!',false); setState(el,true); return true;
+}
+function vTextarea(el, hintId, min, max, label) {
+    var v = el.value;
+    if (!v.trim()) { setHint(hintId, label+' is required.',true); setState(el,false); return false; }
+    if (v.trim().length < min) { setHint(hintId,'Min. '+min+' characters required.',true); setState(el,false); return false; }
+    if (v.length > max) { setHint(hintId,'Max. '+max+' characters allowed.',true); setState(el,false); return false; }
+    setHint(hintId,'✓ Looks good!',false); setState(el,true); return true;
+}
+function vUrl(el, hintId) {
+    var v = el.value.trim();
+    if (!v) { setHint(hintId,'',''); setState(el,false); el.classList.remove('invalid','valid'); return true; }
+    try { new URL(v); setHint(hintId,'✓ Valid URL!',false); setState(el,true); return true; }
+    catch(e) { setHint(hintId,'Please enter a valid URL (https://…)',true); setState(el,false); return false; }
+}
+
+function vFile(el, hintId, maxMB) {
+    if (el.files && el.files.length > 0) {
+        var sizeMB = el.files[0].size / (1024 * 1024);
+        if (sizeMB > maxMB) {
+            setHint(hintId, 'File is too large! Maximum ' + maxMB + 'MB allowed.', true);
+            setState(el, false);
+            return false;
         } else {
-            physical.style.display = 'none';
-            digital.style.display  = 'block';
-            document.getElementById('location_notes').value = '';
+            setHint(hintId, '✓ File size is acceptable.', false);
+            setState(el, true);
+            return true;
+        }
+    } else {
+        setHint(hintId, 'Optional. Max ' + maxMB + 'MB limit.', false);
+        el.classList.remove('invalid', 'valid');
+        return true;
+    }
+}
+
+/* ── Toggle physical/digital ───────────────────────────────────────── */
+function toggleFields() {
+    var type = document.getElementById('book_type').value;
+    var physical = document.getElementById('physical-fields');
+    var digital  = document.getElementById('digital-fields');
+    var locNotes = document.getElementById('location_notes');
+    if (type === 'physical') {
+        physical.style.display = 'block';
+        digital.style.display  = 'none';
+        locNotes.required = true;
+        document.getElementById('file_upload').value   = '';
+        document.getElementById('download_link').value = '';
+    } else {
+        physical.style.display = 'none';
+        digital.style.display  = 'block';
+        locNotes.required = false;
+        locNotes.value = '';
+        locNotes.classList.remove('invalid','valid');
+    }
+}
+
+/* ── Form submit validation ────────────────────────────────────────── */
+document.getElementById('addBookForm').addEventListener('submit', function(e) {
+    var ok = true;
+    if (!vText(document.getElementById('title'),'titleHint',2,100,'Book title')) ok=false;
+    if (!vText(document.getElementById('author'),'authorHint',2,100,'Author name')) ok=false;
+    if (!vText(document.getElementById('category'),'categoryHint',2,60,'Category')) ok=false;
+    if (document.getElementById('book_type').value === 'physical') {
+        if (!vTextarea(document.getElementById('location_notes'),'locationHint',5,300,'Location notes')) ok=false;
+    } else {
+        var fileInput = document.getElementById('file_upload');
+        var files = fileInput.files.length;
+        var link = document.getElementById('download_link').value.trim();
+        
+        if (!vFile(fileInput, 'fileHint', 50)) ok = false;
+
+        if (!files && !link) {
+            setHint('linkHint','Please upload a file OR provide a download link for digital books.',true);
+            ok = false;
         }
     }
+    if (!ok) e.preventDefault();
+});
+
+// Restore correct section after form_data is reinjected
+toggleFields();
 </script>
 {% endblock %}

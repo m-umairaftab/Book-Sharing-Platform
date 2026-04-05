@@ -1,54 +1,91 @@
 {% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/books.css') }}">
+{% endblock %}
 
 {% block content %}
-<div class="book-detail-container" style="background:white; max-width:800px; margin:0 auto; padding:40px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.05);">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+<div class="book-detail-card">
+
+    <!-- ── Top Bar ────────────────────────────────────────────────────────── -->
+    <div class="book-detail-topbar">
+        <div class="book-detail-badges">
+            <span class="badge {{ book.book_type }}">{{ book.book_type | title }}</span>
+            <span class="category">{{ book.category }}</span>
+        </div>
+        <span class="status-badge {{ book.status | lower }}">{{ book.status }}</span>
+    </div>
+
+    <!-- ── Title Block ────────────────────────────────────────────────────── -->
+    <div class="book-detail-title-block">
+        <h1 class="book-detail-title">{{ book.title }}</h1>
+        <p class="book-detail-author">by {{ book.author }}</p>
+    </div>
+
+    <div class="book-detail-divider"></div>
+
+    <!-- ── Meta Info ──────────────────────────────────────────────────────── -->
+    <div class="book-meta-grid">
+        <div class="book-meta-item">
+            <span class="book-meta-label">Owner</span>
+            <span class="book-meta-value">
+                <span class="owner-avatar">{{ book.owner.username[0].upper() if book.owner else '?' }}</span>
+                {{ book.owner.username if book.owner else 'Unknown' }}
+            </span>
+        </div>
+        <div class="book-meta-item">
+            <span class="book-meta-label">Added On</span>
+            <span class="book-meta-value">{{ book.date_added.strftime('%b %d, %Y') if book.date_added else 'N/A' }}</span>
+        </div>
+        <div class="book-meta-item">
+            <span class="book-meta-label">Type</span>
+            <span class="book-meta-value">{{ book.book_type | title }} Book</span>
+        </div>
+    </div>
+
+    <!-- ── Location / Format Box ──────────────────────────────────────────── -->
+    {% if book.book_type == 'physical' %}
+    <div class="book-info-box book-info-physical">
+        <div class="book-info-box-icon">📍</div>
         <div>
-            <span class="badge-{{ book.book_type }}" style="margin-bottom:15px; display:inline-block; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; color: white;">{{ book.book_type|title }} Book</span>
-            <h1 style="color:#2c3e50; font-size: 2.5rem; margin-bottom:5px;">{{ book.title }}</h1>
-            <p style="font-size: 1.2rem; color:#7f8c8d; margin-bottom: 20px;">By {{ book.author }}</p>
-        </div>
-        <div style="text-align:right;">
-            <p style="background:#e8f4f8; padding:5px 15px; border-radius:20px; color:#2980b9; font-weight:bold;">Category: {{ book.category }}</p>
+            <h4>Location Notes</h4>
+            <p>{{ book.location_notes or 'No location notes provided.' }}</p>
         </div>
     </div>
-
-    <hr style="border:0; border-top:1px solid #eee; margin: 25px 0;">
-
-    <div class="book-meta">
-        <h3 style="margin-bottom: 15px;">Sharing Details</h3>
-        <p><strong>Owner:</strong> {{ book.owner.username if book.owner else "Unknown" }}</p>
-        <p><strong>Status:</strong> <span class="status-{{ book.status|lower }}">{{ book.status }}</span></p>
-        <p><strong>Added On:</strong> {{ book.date_added.strftime('%Y-%m-%d') if book.date_added else "N/A" }}</p>
-        
-        {% if book.book_type == 'physical' %}
-        <div style="background:#f9f9f9; padding:20px; border-left:4px solid #f39c12; margin-top:20px;">
-            <h4>📍 Location Notes</h4>
-            <p style="margin-top:10px;">{{ book.location_notes or "No location notes provided." }}</p>
+    {% elif book.book_type == 'digital' %}
+    <div class="book-info-box book-info-digital">
+        <div class="book-info-box-icon">💻</div>
+        <div>
+            <h4>Digital Download</h4>
+            <p>This is a digital file available for instant download once your request is approved.</p>
         </div>
-        {% elif book.book_type == 'digital' %}
-        <div style="background:#f9f9f9; padding:20px; border-left:4px solid #3498db; margin-top:20px;">
-            <h4>💻 Format Details</h4>
-            <p style="margin-top:10px;">This is a digital file available for instant download once your request is approved.</p>
-        </div>
-        {% endif %}
     </div>
+    {% endif %}
 
-    <div class="actions" style="margin-top: 40px; text-align:center;">
+    <!-- ── Actions ────────────────────────────────────────────────────────── -->
+    <div class="book-detail-actions">
         {% if current_user.is_authenticated %}
             {% if book.user_id == current_user.id %}
-                <p style="color:#7f8c8d; font-style:italic;">This is your shared book.</p>
+                <div class="book-owner-note">
+                    <span>📖</span> This is your shared book.
+                </div>
             {% elif existing_request %}
-                <button class="btn" disabled style="background:#f39c12; cursor:not-allowed; padding:15px 40px; font-size:1.1rem;">Request Already Sent</button>
-                <p style="margin-top:10px; font-size:1.1rem; color:#f39c12;">You have already requested to borrow this book. Wait for owner's response.</p>
+                <button class="btn btn-outline" disabled style="opacity:0.6; cursor:not-allowed; width:100%;">Request Already Sent</button>
+                <p class="book-detail-hint">Waiting for the owner's response.</p>
             {% elif book.status == 'Available' %}
-                <a href="{{ url_for('book.request_book', book_id=book.id) }}" class="btn" style="background:#27ae60; padding:15px 40px; font-size:1.1rem; display:inline-block; text-decoration:none;">Request to Borrow</a>
+                <a href="{{ url_for('book.request_book', book_id=book.id) }}" class="btn btn-primary" style="width:100%; padding:0.9rem; font-size:1rem;">
+                    Request to Borrow →
+                </a>
             {% else %}
-                <button class="btn" disabled style="background:#bdc3c7; cursor:not-allowed; padding:15px 40px; font-size:1.1rem;">Currently {{ book.status }}</button>
+                <button class="btn btn-outline" disabled style="opacity:0.5; cursor:not-allowed; width:100%;">Currently {{ book.status }}</button>
             {% endif %}
         {% else %}
-            <p>Please <a href="{{ url_for('auth.login') }}">Login</a> to request this book.</p>
+            <p class="book-detail-hint">
+                Please <a href="{{ url_for('auth.login', next=request.path) }}" style="color:var(--clr-accent); font-weight:600;">Sign In</a> to request this book.
+            </p>
         {% endif %}
     </div>
+
 </div>
 {% endblock %}

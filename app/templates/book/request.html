@@ -1,11 +1,42 @@
 {% extends "base.html" %}
+{% block title %}Request — {{ book.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/books.css') }}">
+{% endblock %}
 
 {% block content %}
-<div class="auth-container" style="max-width: 600px;">
-    <h2>Request to Borrow: {{ book.title }}</h2>
-    <p style="text-align:center; color:#7f8c8d; margin-bottom: 20px;">Owner: {{ book.owner.username }}</p>
+<div class="book-form-card request-card">
 
+    <!-- ── Header ─────────────────────────────────────────────────────────── -->
+    <div class="request-header">
+        {% if book.book_type == 'physical' %}
+        <div class="request-icon">🤝</div>
+        {% else %}
+        <div class="request-icon">💻</div>
+        {% endif %}
+        <h2>Request to Borrow</h2>
+        <p class="request-book-title">{{ book.title }}</p>
+        <p class="request-owner">
+            <span class="owner-avatar owner-avatar-sm">{{ book.owner.username[0].upper() }}</span>
+            by {{ book.owner.username }}
+        </p>
+    </div>
+
+    <!-- ── Physical Book Form ─────────────────────────────────────────────── -->
     {% if book.book_type == 'physical' %}
+
+    <!-- Owner's location hint -->
+    {% if book.location_notes %}
+    <div class="request-location-hint">
+        <span class="request-hint-icon">📍</span>
+        <div>
+            <strong>Owner's Location Note</strong>
+            <p>{{ book.location_notes }}</p>
+        </div>
+    </div>
+    {% endif %}
+
     <form method="POST" action="{{ url_for('book.request_book', book_id=book.id) }}">
         <div class="form-group">
             <label for="proposed_date">Proposed Date for Exchange</label>
@@ -17,29 +48,33 @@
         </div>
         <div class="form-group">
             <label for="proposed_location">Proposed Location (Be Specific)</label>
-            <textarea id="proposed_location" name="proposed_location" rows="3" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ddd;" placeholder="e.g. Near University Cafe" required></textarea>
-        </div>
-        
-        <div style="background:#e8f4f8; padding:15px; border-radius:6px; margin: 20px 0;">
-            <strong>Owner's Location Note:</strong>
-            <p style="margin-top:5px; font-style:italic;">{{ book.location_notes }}</p>
+            <textarea id="proposed_location" name="proposed_location" rows="3"
+                      placeholder="e.g. Near University Cafe" required></textarea>
         </div>
 
-        <button type="submit" class="btn" style="background:#2ecc71;">Send Request</button>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.9rem; font-size:1rem; margin-top:0.5rem;">
+            Send Request →
+        </button>
     </form>
-    
+
+    <!-- ── Digital Book Form ──────────────────────────────────────────────── -->
     {% elif book.book_type == 'digital' %}
+    <div class="request-digital-info">
+        <div class="request-digital-icon">⚡</div>
+        <h3>Digital Access Request</h3>
+        <p>This is a digital book. The owner must approve your request before you can access the file or download link.</p>
+    </div>
     <form method="POST" action="{{ url_for('book.request_book', book_id=book.id) }}">
-        <div style="background:#e8f4f8; padding:20px; border-radius:6px; margin: 20px 0; text-align:center;">
-            <h3 style="color:#2980b9; margin-bottom:10px;">Instant Digital Access</h3>
-            <p>This is a digital book. By requesting, it will immediately be marked as 'Borrowed', and you'll get instant access.</p>
-        </div>
-        <button type="submit" class="btn" style="background:#3498db;">Confirm Borrow & Access</button>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.9rem; font-size:1rem;">
+            Send Request →
+        </button>
     </form>
     {% endif %}
-    
-    <div style="text-align:center; margin-top:20px;">
-        <a href="{{ url_for('book.book_detail', book_id=book.id) }}">Cancel</a>
+
+    <!-- ── Cancel Link ────────────────────────────────────────────────────── -->
+    <div style="text-align:center; margin-top:1.25rem;">
+        <a href="{{ url_for('book.book_detail', book_id=book.id) }}" class="dash-done-link">Cancel</a>
     </div>
+
 </div>
 {% endblock %}

@@ -16,7 +16,7 @@
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
-    box-shadow: var(--glass-shadow), 0 0 80px rgba(124,58,237,0.10);
+    box-shadow: var(--glass-shadow), 0 0 80px rgba(37,99,235,0.10);
     overflow: hidden;
     animation: authCardIn var(--dur-slow) var(--ease) both;
 }
@@ -33,7 +33,7 @@
 }
 .auth-simple-card h2 {
     font-size: 1.6rem;
-    background: linear-gradient(135deg, #fff, #c4b5fd);
+    background: linear-gradient(135deg, #fff, #93c5fd);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     background-clip: text; margin-bottom: var(--space-sm);
 }
@@ -48,19 +48,23 @@
 .auth-brand { text-align: center; padding: var(--space-xl) var(--space-xl) var(--space-lg); }
 
 .auth-brand-icon {
-    font-size: 3rem; margin-bottom: var(--space-sm);
-    display: inline-block;
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+    border-radius: var(--radius-lg); margin: 0 auto var(--space-md);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.35);
     animation: float 3s ease-in-out infinite;
 }
 
 @keyframes float {
     0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-8px); }
+    50%       { transform: translateY(-6px); }
 }
 
 .auth-brand h1 {
     font-size: 1.75rem;
-    background: linear-gradient(135deg, #fff, #c4b5fd);
+    background: linear-gradient(135deg, #fff, #93c5fd);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     background-clip: text; margin-bottom: var(--space-xs);
 }
@@ -132,8 +136,8 @@
 .form-field input:focus,
 .form-field input:not(:placeholder-shown) {
     border-color: var(--clr-primary);
-    background: rgba(124,58,237,0.06);
-    box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+    background: rgba(37,99,235,0.06);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
 }
 
 .form-field input:focus + label,
@@ -177,6 +181,7 @@
     letter-spacing: 0.5px; cursor: pointer;
     transition: all var(--dur-med) var(--ease);
     position: relative; overflow: hidden; margin-top: var(--space-sm);
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
 }
 .btn-auth::before {
     content: ''; position: absolute; inset: 0;
@@ -184,9 +189,10 @@
     opacity: 0; transition: opacity var(--dur-fast);
 }
 .btn-auth:hover::before    { opacity: 1; }
-.btn-auth:hover  { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,0.45); }
+.btn-auth:hover  { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(37,99,235,0.45); }
 .btn-auth:active { transform: translateY(0); }
 .btn-auth span   { position: relative; z-index: 1; }
+.btn-auth svg    { position: relative; z-index: 1; flex-shrink: 0; }
 
 /* ── Secondary / Back Button ─────────────────────────────────────────────── */
 .btn-secondary {
@@ -224,13 +230,18 @@
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
+    .auth-card { max-width: 100%; width: 100%; border-radius: var(--radius-lg); margin: 0; }
     .auth-brand { padding: var(--space-lg) var(--space-lg) var(--space-md); }
     .auth-panel { padding: var(--space-md) var(--space-lg) var(--space-xl); }
-    .auth-card  { border-radius: var(--radius-lg); }
-    .auth-simple-card { padding: var(--space-xl) var(--space-lg); }
+    .auth-simple-card { padding: var(--space-xl) var(--space-lg); max-width: 100%; }
 }
 
 @media (max-width: 480px) {
+    .auth-card { border-radius: var(--radius-md); }
     .auth-brand h1  { font-size: 1.4rem; }
     .auth-tab-btn   { font-size: 0.85rem; padding: var(--space-md); }
+    .auth-panel { padding: var(--space-md); }
+    .form-field input { font-size: 0.9rem; padding: 0.9rem 0.8rem 0.4rem; }
+    .auth-simple-card { padding: var(--space-lg) var(--space-md); border-radius: var(--radius-md); }
 }
+

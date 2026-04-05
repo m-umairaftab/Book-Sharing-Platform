@@ -1,0 +1,152 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Manage Books{% endblock %}
+
+{% block content %}
+
+<!-- ── Page Header ──────────────────────────────────────────────────────── -->
+<div class="admin-page-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+    <div>
+        <h1 class="admin-page-title">Manage Books</h1>
+        <p class="admin-page-sub">All books shared across the platform</p>
+    </div>
+</div>
+
+<!-- ── Filters & Search ────────────────────────────────────────────────────── -->
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-md); margin-bottom:var(--space-xl);">
+    <div class="admin-filter-tabs">
+        <button class="admin-filter-tab active" onclick="setFilter('type','all')">All</button>
+        <button class="admin-filter-tab filter-type" data-type="digital" onclick="setFilter('type','digital')">Digital</button>
+        <button class="admin-filter-tab filter-type" data-type="physical" onclick="setFilter('type','physical')">Physical</button>
+        <!-- Separator -->
+        <div style="height:24px; width:1px; background:var(--glass-border); margin:0 4px;"></div>
+        <button class="admin-filter-tab filter-status active" data-status="all" onclick="setFilter('status','all')">All Status</button>
+        <button class="admin-filter-tab filter-status" data-status="available" onclick="setFilter('status','available')">Available</button>
+        <button class="admin-filter-tab filter-status" data-status="borrowed" onclick="setFilter('status','borrowed')">Borrowed</button>
+    </div>
+    <div class="admin-search-wrapper" style="width:100%; max-width:320px;">
+        <input type="text" id="bookSearch" class="admin-search" placeholder="Search books..." onkeyup="searchTable()">
+    </div>
+</div>
+
+<!-- ── Table ────────────────────────────────────────────────────────────── -->
+<div class="admin-panel">
+    <div class="admin-panel-table">
+        <table class="admin-table" id="booksTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Book</th>
+                    <th>Owner</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Added</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="bookBody">
+                {% for book in books %}
+                <tr class="book-row" data-type="{{ book.book_type }}" data-status="{{ book.status | lower }}">
+                    <td style="color:var(--clr-text-muted);">{{ loop.index }}</td>
+                    <td>
+                        <div class="admin-book-cell">
+                            <span class="admin-book-title">{{ book.title }}</span>
+                            <span class="admin-book-author">by {{ book.author }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="admin-user-cell">
+                            <div class="admin-user-avatar" style="width:28px;height:28px;font-size:0.72rem;">{{ book.owner.username[0].upper() }}</div>
+                            {{ book.owner.username }}
+                        </div>
+                    </td>
+                    <td><span class="chip chip-{{ book.book_type }}">{{ book.book_type | title }}</span></td>
+                    <td style="color:var(--clr-text-muted);">{{ book.category }}</td>
+                    <td><span class="chip chip-{{ book.status | lower }}">{{ book.status }}</span></td>
+                    <td style="color:var(--clr-text-muted); font-size:0.78rem;">{{ book.date_added.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <div class="admin-actions">
+                            <button class="admin-btn admin-btn-red"
+                                    data-url="{{ url_for('admin.delete_book', book_id=book.id) }}"
+                                    data-title="{{ book.title | e }}"
+                                    onclick="openDeleteModal(this)">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr id="emptyRow"><td colspan="8" class="admin-empty">No books found.</td></tr>
+                {% endfor %}
+                <tr id="jsEmptyRow" style="display: none;">
+                    <td colspan="8">
+                        <div class="admin-empty" style="padding:var(--space-2xl) var(--space-md);">
+                            <div class="admin-empty-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border-radius: 50%; color: var(--clr-text-muted);">
+                                ✕
+                            </div>
+                            <div style="font-weight: 500; font-size: 0.95rem;">No results found</div>
+                            <div style="font-size: 0.8rem; color: var(--clr-text-muted); margin-top: 0.25rem;">Try adjusting your filters or search.</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentType = 'all';
+let currentStatus = 'all';
+
+function setFilter(filterCategory, value) {
+    if (filterCategory === 'type') {
+        currentType = value;
+        let tabs = document.querySelectorAll('.admin-filter-tabs > button:not(.filter-status)');
+        tabs.forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    } else if (filterCategory === 'status') {
+        currentStatus = value;
+        let tabs = document.querySelectorAll('.filter-status');
+        tabs.forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+    searchTable();
+}
+
+function searchTable() {
+    let input = document.getElementById("bookSearch").value.toLowerCase();
+    let rows = document.querySelectorAll('.book-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        let text = row.querySelector('.admin-book-title').textContent.toLowerCase();
+        let author = row.querySelector('.admin-book-author').textContent.toLowerCase();
+        let owner = row.querySelector('.admin-user-cell').textContent.toLowerCase();
+        
+        // Also respect active filters
+        let isRightType = (currentType === 'all' || row.dataset.type === currentType);
+        let isRightStatus = (currentStatus === 'all' || row.dataset.status === currentStatus);
+        
+        if (isRightType && isRightStatus && (text.includes(input) || author.includes(input) || owner.includes(input))) {
+            row.style.display = "";
+            visibleCount++;
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    let emptyJs = document.getElementById("jsEmptyRow");
+    if (emptyJs) {
+        if (visibleCount === 0 && rows.length > 0) {
+            emptyJs.style.display = "";
+        } else {
+            emptyJs.style.display = "none";
+        }
+    }
+}
+</script>
+{% endblock %}

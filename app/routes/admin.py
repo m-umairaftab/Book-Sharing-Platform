@@ -7,7 +7,10 @@ from app import db
 admin = Blueprint('admin', __name__)
 
 def admin_required():
-    """Returns True if access should be denied."""
+    """Returns True if access should be denied.
+    Called at the top of every admin route below (role-based access control) —
+    a non-admin can't reach any /admin/* page even by typing the URL directly.
+    """
     if not current_user.is_authenticated or current_user.role != 'admin':
         flash('Access denied. Admin privileges required.', 'error')
         return True
@@ -134,7 +137,10 @@ def delete_user(user_id):
         return redirect(url_for('admin.users'))
 
     username = user.username
-    # Cascade delete: remove requests made by user + books + requests on those books
+    # Manual cascade delete: SQLite/SQLAlchemy won't auto-remove rows that
+    # reference this user's id, so we delete them ourselves in dependency
+    # order (requests first, then books, then the user) to avoid leaving
+    # "orphan" rows whose foreign key points at a user that no longer exists.
     BorrowRequest.query.filter_by(borrower_id=user.id).delete()
     for book in user.books:
         BorrowRequest.query.filter_by(book_id=book.id).delete()

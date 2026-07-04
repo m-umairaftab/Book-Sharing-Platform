@@ -14,10 +14,15 @@ def index():
 @main.route('/dashboard')
 @login_required
 def dashboard():
+    # Three independent lists for the logged-in user, since they can be both
+    # a book owner and a borrower at the same time:
     shared_books = Book.query.filter_by(user_id=current_user.id).order_by(Book.date_added.desc()).all()
+    # incoming_requests: requests OTHERS sent for books THIS user owns (join
+    # needed because BorrowRequest only stores book_id, not the owner directly)
     incoming_requests = BorrowRequest.query.join(Book).filter(
         Book.user_id == current_user.id
     ).order_by(BorrowRequest.request_date.desc()).all()
+    # my_requests: requests THIS user sent for other people's books
     my_requests = BorrowRequest.query.filter_by(
         borrower_id=current_user.id
     ).order_by(BorrowRequest.request_date.desc()).all()

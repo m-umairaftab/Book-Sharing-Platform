@@ -9,6 +9,9 @@ auth = Blueprint('auth', __name__)
 
 
 def get_serializer():
+    # Builds a signer used to create/verify password-reset tokens (see
+    # forgot_password / reset_password below). Signed with SECRET_KEY so a
+    # token can't be forged or edited without invalidating its signature.
     secret = current_app.config.get('SECRET_KEY', 'dev-secret-key')
     return URLSafeTimedSerializer(secret)
 
@@ -28,11 +31,13 @@ def login():
             if user.is_blocked:
                 flash('Your account has been blocked. Please contact the administrator.', 'error')
                 return render_template('auth/login.html')
-            login_user(user)
+            login_user(user)  # creates the session cookie Flask-Login checks on later requests
             flash('Welcome back, {}! 👋'.format(user.username), 'success')
             next_page = request.form.get('next') or request.args.get('next')
             return redirect(next_page) if next_page else redirect(url_for('main.dashboard'))
         else:
+            # Same generic message whether the email doesn't exist or the
+            # password is wrong — avoids confirming which emails are registered.
             flash('Invalid email or password. Please try again.', 'error')
 
     return render_template('auth/login.html')
@@ -104,6 +109,8 @@ def forgot_password():
 
         if user:
             s = get_serializer()
+            # Token = the user's email, signed + salted, no reset-code stored
+            # in the DB at all. reset_password() below re-verifies it.
             token = s.dumps(email, salt='password-reset-salt')
             reset_url = url_for('auth.reset_password', token=token, _external=True)
             # In production: send via email (Flask-Mail)
@@ -132,11 +139,14 @@ def reset_password(token):
 
     s = get_serializer()
     try:
+        # Decodes the token back to an email ONLY if the signature is valid
+        # and it's within max_age seconds of being issued (1 hour here).
         email = s.loads(token, salt='password-reset-salt', max_age=3600)  # 1 hour
     except SignatureExpired:
         flash('The reset link has expired. Please request a new one.', 'error')
         return redirect(url_for('auth.forgot_password'))
     except BadSignature:
+        # Token was edited/corrupted, or wasn't issued by this app at all.
         flash('Invalid or tampered reset link.', 'error')
         return redirect(url_for('auth.forgot_password'))
 
